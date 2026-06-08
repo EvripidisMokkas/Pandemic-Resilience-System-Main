@@ -1,0 +1,188 @@
+{% extends 'base.html' %}
+
+{% block title %}Vaccination Records - Pandemic Resilience System{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1 class="display-5 fw-bold">
+            <i class="fas fa-syringe text-primary"></i> Vaccination Records
+        </h1>
+        <p class="lead">View and manage vaccination information.</p>
+    </div>
+    {% if user.is_staff or user.role.name == 'Government Official' %}
+    <div class="col-md-4 text-end align-self-center">
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addVaccinationModal">
+            <i class="fas fa-plus-circle"></i> Add New Record
+        </button>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Records Table -->
+<div class="card shadow-sm">
+    <div class="card-body">
+        {% if records %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            {% if user.is_staff or user.role.name == 'Government Official' or user.role.name == 'Merchant' %}
+                            <th>Person</th>
+                            <th>PRS ID</th>
+                            {% endif %}
+                            <th>Vaccine</th>
+                            <th>Date</th>
+                            <th>Dose #</th>
+                            <th>Provider</th>
+                            <th>Lot Number</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in records %}
+                            <tr>
+                                {% if user.is_staff or user.role.name == 'Government Official' or user.role.name == 'Merchant' %}
+                                <td>{{ record.user.full_name }}</td>
+                                <td><span class="badge bg-secondary">{{ record.user.prs_id }}</span></td>
+                                {% endif %}
+                                <td>{{ record.vaccine_name }}</td>
+                                <td>{{ record.date_administered }}</td>
+                                <td>{{ record.dose_number }}</td>
+                                <td>{{ record.provider|default:"-" }}</td>
+                                <td>{{ record.lot_number|default:"-" }}</td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <button type="button" class="btn btn-outline-primary" 
+                                                data-bs-toggle="modal" 
+                                                data-bs-target="#viewVaccinationModal{{ record.id }}">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        {% if user.is_staff or user.role.name == 'Government Official' %}
+                                        <button type="button" class="btn btn-outline-secondary"
+                                                data-bs-toggle="modal" 
+                                                data-bs-target="#editVaccinationModal{{ record.id }}">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button type="button" class="btn btn-outline-danger"
+                                                data-bs-toggle="modal" 
+                                                data-bs-target="#deleteVaccinationModal{{ record.id }}">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            
+                            <!-- View Modal for each record -->
+                            <div class="modal fade" id="viewVaccinationModal{{ record.id }}" tabindex="-1">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">Vaccination Details</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <dl class="row">
+                                                <dt class="col-sm-4">Person:</dt>
+                                                <dd class="col-sm-8">{{ record.user.full_name }}</dd>
+                                                
+                                                <dt class="col-sm-4">PRS ID:</dt>
+                                                <dd class="col-sm-8">{{ record.user.prs_id }}</dd>
+                                                
+                                                <dt class="col-sm-4">Vaccine:</dt>
+                                                <dd class="col-sm-8">{{ record.vaccine_name }}</dd>
+                                                
+                                                <dt class="col-sm-4">Date:</dt>
+                                                <dd class="col-sm-8">{{ record.date_administered }}</dd>
+                                                
+                                                <dt class="col-sm-4">Dose #:</dt>
+                                                <dd class="col-sm-8">{{ record.dose_number }}</dd>
+                                                
+                                                <dt class="col-sm-4">Provider:</dt>
+                                                <dd class="col-sm-8">{{ record.provider|default:"Not specified" }}</dd>
+                                                
+                                                <dt class="col-sm-4">Lot Number:</dt>
+                                                <dd class="col-sm-8">{{ record.lot_number|default:"Not specified" }}</dd>
+                                                
+                                                <dt class="col-sm-4">Expiration:</dt>
+                                                <dd class="col-sm-8">{{ record.expiration_date|default:"Not specified" }}</dd>
+                                                
+                                                <dt class="col-sm-4">Record Created:</dt>
+                                                <dd class="col-sm-8">{{ record.created_at }}</dd>
+                                            </dl>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i> No vaccination records found.
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Add Vaccination Modal -->
+{% if user.is_staff or user.role.name == 'Government Official' %}
+<div class="modal fade" id="addVaccinationModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add New Vaccination Record</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" action="{% url 'dashboard:vaccination_records' %}">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="user" class="form-label">Person</label>
+                        <select class="form-select" id="user" name="user" required>
+                            <option value="" selected disabled>Select person</option>
+                            {% for user_obj in users %}
+                                <option value="{{ user_obj.id }}">{{ user_obj.full_name }} ({{ user_obj.prs_id }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="vaccine_name" class="form-label">Vaccine Name</label>
+                        <input type="text" class="form-control" id="vaccine_name" name="vaccine_name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="date_administered" class="form-label">Date Administered</label>
+                        <input type="date" class="form-control" id="date_administered" name="date_administered" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="dose_number" class="form-label">Dose Number</label>
+                        <input type="number" class="form-control" id="dose_number" name="dose_number" min="1" value="1" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="provider" class="form-label">Provider</label>
+                        <input type="text" class="form-control" id="provider" name="provider">
+                    </div>
+                    <div class="mb-3">
+                        <label for="lot_number" class="form-label">Lot Number</label>
+                        <input type="text" class="form-control" id="lot_number" name="lot_number">
+                    </div>
+                    <div class="mb-3">
+                        <label for="expiration_date" class="form-label">Expiration Date</label>
+                        <input type="date" class="form-control" id="expiration_date" name="expiration_date">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Record</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

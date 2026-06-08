@@ -1,0 +1,170 @@
+{% extends "public/base.html" %}
+{% load static %}
+
+{% block public_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-clipboard-check"></i> Reservation Details</h2>
+    <a href="{% url 'public:my_reservations' %}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Back to My Reservations
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow mb-4">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">Reservation #{{ reservation.confirmation_code }}</h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5>Item Information</h5>
+                        <p><strong>Item:</strong> {{ reservation.inventory_item.name }}</p>
+                        <p><strong>Type:</strong> {{ reservation.inventory_item.get_item_type_display }}</p>
+                        <p><strong>Quantity:</strong> {{ reservation.quantity }}</p>
+                        <p><strong>Price:</strong> ${{ reservation.inventory_item.price }} each</p>
+                        <p><strong>Total:</strong> ${{ reservation.inventory_item.price|floatformat:2|default:0.00|mul:reservation.quantity }}</p>
+                        
+                        {% if reservation.for_family_member %}
+                            <div class="alert alert-info mt-3">
+                                <strong>Reserved for:</strong> {{ reservation.for_family_member.first_name }} {{ reservation.for_family_member.last_name }}
+                                ({{ reservation.for_family_member.get_relationship_display }})
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <h5>Merchant Information</h5>
+                        <p><strong>Store:</strong> {{ reservation.merchant_location.name }}</p>
+                        <p><strong>Address:</strong> {{ reservation.merchant_location.address }}</p>
+                        <p><strong>Phone:</strong> {{ reservation.merchant_location.phone_number }}</p>
+                        <p><strong>Hours:</strong> {{ reservation.merchant_location.business_hours }}</p>
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5>Reservation Status</h5>
+                        <p>
+                            <strong>Status:</strong> 
+                            {% if reservation.status == 'pending' %}
+                                <span class="badge badge-warning">Pending</span>
+                            {% elif reservation.status == 'confirmed' %}
+                                <span class="badge badge-success">Confirmed</span>
+                            {% elif reservation.status == 'completed' %}
+                                <span class="badge badge-success">Completed</span>
+                            {% elif reservation.status == 'canceled' %}
+                                <span class="badge badge-danger">Canceled</span>
+                            {% elif reservation.status == 'expired' %}
+                                <span class="badge badge-secondary">Expired</span>
+                            {% endif %}
+                        </p>
+                        <p><strong>Reserved On:</strong> {{ reservation.reservation_date|date:"F d, Y H:i" }}</p>
+                        
+                        {% if reservation.status in 'pending,confirmed' %}
+                            <p><strong>Expires On:</strong> {{ reservation.expiration_date|date:"F d, Y H:i" }}</p>
+                            
+                            {% if reservation.expiration_date|date:"U"|lt:now|date:"U" %}
+                                <div class="alert alert-danger">
+                                    <i class="fas fa-exclamation-triangle"></i> This reservation has expired!
+                                </div>
+                            {% else %}
+                                <div class="progress mb-3">
+                                    {% with time_elapsed=reservation.reservation_date|timesince:now %}
+                                    {% with time_total=reservation.reservation_date|timesince:reservation.expiration_date %}
+                                    {% with percentage=time_elapsed|percentage_of:time_total %}
+                                        <div class="progress-bar {% if percentage > 75 %}bg-danger{% elif percentage > 50 %}bg-warning{% else %}bg-success{% endif %}" 
+                                             role="progressbar" style="width: {{ percentage }}%" 
+                                             aria-valuenow="{{ percentage }}" aria-valuemin="0" aria-valuemax="100">
+                                            {{ percentage }}% time elapsed
+                                        </div>
+                                    {% endwith %}
+                                    {% endwith %}
+                                    {% endwith %}
+                                </div>
+                            {% endif %}
+                        {% endif %}
+                        
+                        {% if reservation.pickup_date %}
+                            <p><strong>Picked Up:</strong> {{ reservation.pickup_date|date:"F d, Y H:i" }}</p>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <h5>Notes</h5>
+                        <p>{{ reservation.notes|default:"No notes provided." }}</p>
+                        
+                        <div class="alert alert-secondary mt-3">
+                            <i class="fas fa-info-circle"></i> <strong>Pickup Instructions:</strong><br>
+                            Please present this confirmation code and your ID at the store to pick up your reserved items.
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        {% if reservation.status in 'pending,confirmed' %}
+                            <a href="{% url 'public:cancel_reservation' reservation.confirmation_code %}" class="btn btn-danger">
+                                <i class="fas fa-times"></i> Cancel Reservation
+                            </a>
+                        {% endif %}
+                    </div>
+                    
+                    {% if reservation.status in 'pending,confirmed' %}
+                        <p class="text-muted mb-0">
+                            <i class="fas fa-clock"></i> Expires in 
+                            {{ reservation.expiration_date|timeuntil }}
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-header bg-dark text-white">
+                <h4 class="mb-0"><i class="fas fa-qrcode"></i> Confirmation Code</h4>
+            </div>
+            <div class="card-body text-center">
+                <div class="qrcode-container my-3">
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data={{ reservation.confirmation_code }}" 
+                         alt="QR Code for {{ reservation.confirmation_code }}" class="img-fluid">
+                </div>
+                <h3 class="confirmation-code my-3">{{ reservation.confirmation_code }}</h3>
+                <p class="text-muted">Show this code when picking up your items</p>
+                
+                <button class="btn btn-outline-primary" onclick="window.print()">
+                    <i class="fas fa-print"></i> Print
+                </button>
+            </div>
+        </div>
+        
+        {% if reservation.status in 'pending,confirmed' %}
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h4 class="mb-0"><i class="fas fa-info-circle"></i> Pickup Information</h4>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-check"></i> Bring your ID matching the reservation name</li>
+                        <li><i class="fas fa-check"></i> Present the confirmation code at the service desk</li>
+                        <li><i class="fas fa-check"></i> Payment is required at pickup</li>
+                        <li><i class="fas fa-check"></i> Pickup is available during store hours</li>
+                    </ul>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Custom JavaScript for this template if needed
+</script>
+{% endblock %}

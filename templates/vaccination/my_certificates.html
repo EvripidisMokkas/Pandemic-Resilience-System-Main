@@ -1,0 +1,192 @@
+{% extends 'base.html' %}
+
+{% block title %}My Vaccination Certificates{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h1 class="display-4 mb-3">
+                <i class="fas fa-id-card text-primary me-2"></i>My Vaccination Certificates
+            </h1>
+            <p class="lead">View and manage your vaccination certificates in the Pandemic Resilience System.</p>
+        </div>
+    </div>
+    
+    <!-- Actions -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="{% url 'vaccination:generate_certificate' %}" class="btn btn-primary">
+                            <i class="fas fa-plus-circle me-2"></i>Generate New Certificate
+                        </a>
+                        <a href="{% url 'vaccination:my_records' %}" class="btn btn-info">
+                            <i class="fas fa-clipboard-list me-2"></i>My Vaccination Records
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Certificates List -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="fas fa-certificate me-2"></i>My Certificates</h5>
+                </div>
+                <div class="card-body">
+                    {% if certificates %}
+                        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+                            {% for certificate in certificates %}
+                            <div class="col">
+                                <div class="card h-100 {% if certificate.is_valid %}border-success{% elif certificate.is_revoked %}border-danger{% else %}border-warning{% endif %}">
+                                    <div class="card-header d-flex justify-content-between align-items-center">
+                                        <h6 class="mb-0">
+                                            <i class="fas {% if certificate.certificate_type == 'pdf' %}fa-file-pdf text-danger{% elif certificate.certificate_type == 'qr' %}fa-qrcode text-primary{% else %}fa-laptop-medical text-success{% endif %} me-2"></i>
+                                            {{ certificate.get_certificate_type_display }}
+                                        </h6>
+                                        {% if certificate.is_valid %}
+                                        <span class="badge bg-success">Valid</span>
+                                        {% elif certificate.is_revoked %}
+                                        <span class="badge bg-danger">Revoked</span>
+                                        {% elif certificate.expiry_date and certificate.expiry_date < now %}
+                                        <span class="badge bg-warning text-dark">Expired</span>
+                                        {% else %}
+                                        <span class="badge bg-warning text-dark">Invalid</span>
+                                        {% endif %}
+                                    </div>
+                                    <div class="card-body">
+                                        <h5 class="card-title">Certificate #{{ certificate.certificate_id|truncatechars:10 }}</h5>
+                                        <p class="card-text">
+                                            <strong>Issued:</strong> {{ certificate.issued_date|date:"M d, Y" }}<br>
+                                            {% if certificate.expiry_date %}
+                                            <strong>Expires:</strong> {{ certificate.expiry_date|date:"M d, Y" }}<br>
+                                            {% endif %}
+                                            <strong>Vaccines:</strong> {{ certificate.records.count }}<br>
+                                        </p>
+                                        
+                                        <div class="accordion" id="vaccineAccordion{{ certificate.id }}">
+                                            <div class="accordion-item">
+                                                <h2 class="accordion-header" id="heading{{ certificate.id }}">
+                                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ certificate.id }}" aria-expanded="false" aria-controls="collapse{{ certificate.id }}">
+                                                        Included Vaccines
+                                                    </button>
+                                                </h2>
+                                                <div id="collapse{{ certificate.id }}" class="accordion-collapse collapse" aria-labelledby="heading{{ certificate.id }}" data-bs-parent="#vaccineAccordion{{ certificate.id }}">
+                                                    <div class="accordion-body">
+                                                        <ul class="list-group list-group-flush">
+                                                            {% for record in certificate.records.all %}
+                                                            <li class="list-group-item">
+                                                                {{ record.vaccine.name }} - Dose {{ record.dose_number }}<br>
+                                                                <small class="text-muted">{{ record.date_administered }}</small>
+                                                            </li>
+                                                            {% endfor %}
+                                                        </ul>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="card-footer">
+                                        <div class="d-flex justify-content-between">
+                                            {% if certificate.certificate_type == 'pdf' and certificate.certificate_file %}
+                                            <a href="{{ certificate.certificate_file.url }}" class="btn btn-sm btn-primary" download>
+                                                <i class="fas fa-download me-1"></i>Download
+                                            </a>
+                                            {% elif certificate.certificate_type == 'qr' %}
+                                            <a href="{% url 'vaccination:generate_certificate' %}?regenerate={{ certificate.id }}" class="btn btn-sm btn-primary">
+                                                <i class="fas fa-qrcode me-1"></i>View QR
+                                            </a>
+                                            {% else %}
+                                            <a href="#" class="btn btn-sm btn-primary disabled">
+                                                <i class="fas fa-eye me-1"></i>View
+                                            </a>
+                                            {% endif %}
+                                            
+                                            <a href="#" class="btn btn-sm btn-outline-secondary" 
+                                               onclick="copyToClipboard('{{ certificate.certificate_id }}')">
+                                                <i class="fas fa-copy me-1"></i>Copy ID
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i> You don't have any vaccination certificates yet. 
+                        <a href="{% url 'vaccination:generate_certificate' %}" class="alert-link">Generate your first certificate</a>.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Verification Info -->
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="fas fa-check-circle me-2"></i>Certificate Verification</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>How to Verify Your Certificate</h6>
+                            <p>Anyone can verify the authenticity of your vaccination certificate using the certificate ID. Share the ID with verifiers or direct them to:</p>
+                            <div class="input-group mb-3">
+                                <input type="text" class="form-control" value="https://prs.example.com/verify" readonly>
+                                <button class="btn btn-outline-secondary" type="button" onclick="copyToClipboard('https://prs.example.com/verify')">
+                                    <i class="fas fa-copy"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Certificate Status Information</h6>
+                            <ul class="list-group">
+                                <li class="list-group-item list-group-item-success d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <div class="fw-bold">Valid</div>
+                                        Certificate is current and all included vaccines are valid
+                                    </div>
+                                </li>
+                                <li class="list-group-item list-group-item-warning d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <div class="fw-bold">Expired</div>
+                                        Certificate has passed its expiration date
+                                    </div>
+                                </li>
+                                <li class="list-group-item list-group-item-danger d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <div class="fw-bold">Revoked</div>
+                                        Certificate has been revoked by authorities
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    function copyToClipboard(text) {
+        navigator.clipboard.writeText(text).then(function() {
+            // Show a temporary tooltip or message
+            alert('Copied to clipboard: ' + text);
+        }, function(err) {
+            console.error('Could not copy text: ', err);
+        });
+    }
+</script>
+{% endblock %}

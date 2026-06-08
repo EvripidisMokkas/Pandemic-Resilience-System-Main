@@ -1,0 +1,72 @@
+Pandemic Resilience System (PRS)
+Project Overview: In response to the harsh lessons learned during the COVID-19 pandemic, the government aims to develop a robust, web-based, data-centric application called the Pandemic Resilience System (PRS). The PRS will be instrumental in managing crucial activities during future pandemics by offering a secure, centralized platform to track, regulate, and support various public and governmental functions. The system will serve both government officials and the general public, focusing on supply chain management, health monitoring, and access to critical resources while ensuring privacy and security.
+Key Features of the Pandemic Resilience System (PRS):
+1. Privacy and Security:
+The PRS is designed with a high emphasis on data security and privacy, conforming to strict government standards.
+•	PRS-Ids Generation: During a pandemic, all individuals will be assigned a unique identifier known as PRS-Id. This ID will map to their National Identifiers (such as Passport ID, Driving License Number, or BRP).
+•	Mapping Repository: The system will store the National Identifier and Date of Birth (DOB) securely. Sensitive information, including National Identifiers, will be encrypted to ensure the highest level of privacy.
+•	Access Controls: Sensitive data will only be accessible to authorized personnel, with specific roles having permission to decrypt and view data as needed.
+2. Government Officials’ Dashboard:
+The PRS will provide government personnel with a comprehensive dashboard to monitor, manage, and track key activities during lockdowns and pandemics:
+•	Supply Chain Regulation for Critical Items:
+o	The system will allow officials to define purchasing limits for critical grocery and medical items (e.g., face masks, milk, or testing kits).
+o	For instance, an individual may be restricted to buying one 4-liter milk pack per day or no more than 7 face masks per week.
+o	Purchasing schedules for critical items can be enforced based on the individual's DOB. Example: individuals born in years ending with (0, 2) can purchase face masks on Mondays, (1, 3) on Tuesdays, and so on.
+•	Merchandise Enrollment and Management:
+o	The PRS will enroll all relevant merchants and businesses that sell restricted items (e.g., pharmacies and grocery stores).
+o	The businesses will be required to provide key details like their business license number, name, and operational addresses.
+o	Merchants must adhere to the purchase restrictions enforced by PRS and update the system with every purchase and stock level for critical items.
+•	Vaccination Monitoring and Tracking:
+o	PRS will track vaccination records for individuals within the country and visitors arriving from abroad.
+o	The system will facilitate the uploading of vaccination records and enable government officials to validate and verify these records. For each vaccine dose and period, the system will ensure compliance with official vaccination policies.
+3. Public Dashboard and Individual Access:
+The PRS will also serve as a portal for individuals to access services and information during a pandemic. All personal information stored in the system will be classified as sensitive and handled securely:
+•	PRS-Id Enrollment:
+o	Individuals can enroll themselves and their family members (children under 18) in the PRS, which will generate a unique PRS-Id for each member.
+•	Critical Item Locator:
+o	Individuals can use the PRS to find the nearest location with available critical supplies (e.g., face masks or testing kits) and verify that they are eligible to purchase based on their designated days.
+•	Vaccination Record Management:
+o	Individuals can upload their vaccination records to the system, ensuring their immunization status is up-to-date.
+o	Travelers coming from abroad will be able to submit their vaccination records in PDF format or provide machine-readable formats (e.g., FHIR-based XML or JSON immunization reports – SEE section NHS Immunization FHIR-Report).
+o	If a machine-readable format is provided (You can consider NHS Immunization FHIR-Report for demo) , the system will automatically save the vaccination report without requiring additional data input.
+4. Merchants and Business Features:
+The PRS will offer specific functionalities to merchants and businesses selling restricted items:
+•	Business Enrollment and Account Creation:
+o	Merchants will enroll in PRS and create separate accounts for each operational location. Each store will have access to the PRS dashboard to manage compliance.
+•	Compliance with Restrictions:
+o	Merchants will ensure compliance with government-imposed purchasing restrictions. For example, a pharmacy must confirm an individual’s eligibility to buy a face mask based on their DOB and purchasing history before completing a sale.
+•	Stock Management:
+o	Merchants will be responsible for updating the PRS with their available stock of restricted critical items, such as face masks, to help the public locate available supplies nearby.
+5. Data Security and Compliance:
+PRS will adhere to strict data protection standards, such as the following:
+•	Encryption: All sensitive personal data, including National Identifiers and DOB, will be encrypted.
+•	Role-based Access Control (RBAC): Only authorized users, such as government officials and verified merchants, will have access to the data. The system will track and audit access logs to ensure accountability.
+•	Secure Communication: PRS will use secure communication protocols (e.g., HTTPS and TLS) to protect data in transit between users and the system.
+
+Expanded Use Case Scenarios with summarized points:
+A. Grocery Supply Chain Management:
+During a pandemic, supplies for critical items like milk, bread, and medical equipment may become scarce. To ensure fair distribution:
+•	The government can set daily or weekly purchase limits for essential items.
+•	The PRS will monitor transactions, alerting officials if individuals or businesses violate these limits.
+•	The system can also track inventory levels and notify individuals of nearby stores with available stock.
+B. Vaccination Tracking and Cross-border Health Monitoring:
+•	PRS will streamline the process of tracking immunizations for both residents and visitors. This system will prevent fraudulent vaccination records by requiring machine-readable reports where possible.
+•	Individuals arriving from abroad can submit their vaccination certificates, which will be verified and recorded for use during border checks or local healthcare visits.
+C. Business Compliance Management:
+•	Merchants will have a portal for easy enrollment in the PRS. By logging sales of restricted items and reporting stock levels, they help ensure compliance with the government’s pandemic policies.
+•	Pharmacies and grocery stores will play a key role in ensuring that individuals do not purchase beyond the allotted quantities or outside designated days.
+D. Citizen Access to Real-Time Information:
+•	Through the PRS public dashboard, individuals can receive real-time updates on pandemic-related developments, vaccination schedules, and stock availability of critical items, thus fostering a sense of preparedness.
+Conclusion
+The Pandemic Resilience System (PRS) aims to equip the government, merchants, and the public with a seamless, secure, and efficient tool to manage future pandemics. Through advanced tracking, real-time data management, and comprehensive privacy features, the PRS will ensure public safety, supply chain efficiency, and health management, reducing the risk of chaotic shortages and ensuring equitable access to critical resources.
+
+
+ 
+NHS Immunization FHIR-Report (JSON-based)
+For your Pandemic Resilience System (PRS)  demonstration, you may refer to an example from the NHS Immunization FHIR-based API. Specifically, you can utilize the JSON-based immunization report retrieved from the NHS API. While the provided sample focuses on NHS data, you may also showcase JSON-based immunization reports from other countries for comparison.
+Understanding the NHS Immunization Report
+A sample NHS JSON-based report, “NHS-Immunization-FHIR-JSON.json”, is provided. This sample contains details of two COVID-19 vaccinations for a patient. 
+To understand the structure and details of this report, consult the following link: 
+[NHS Immunization History FHIR API]
+(https://digital.nhs.uk/developer/api-catalogue/immunisation-history-fhir) (Last accessed on 18-09-2024). 
+

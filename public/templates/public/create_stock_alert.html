@@ -1,0 +1,138 @@
+{% extends "public/base.html" %}
+{% load static %}
+
+{% block public_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-bell"></i> Create Stock Alert</h2>
+    <a href="{% url 'public:stock_alerts' %}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Back to My Alerts
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow mb-4">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="fas fa-bell"></i> Alert Details</h4>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{% url 'public:create_stock_alert' %}">
+                    {% csrf_token %}
+                    
+                    <div class="form-group">
+                        <label for="id_item_type">Item Type</label>
+                        {{ form.item_type }}
+                        <small class="form-text text-muted">{{ form.item_type.help_text }}</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="id_preferred_location">Your Location</label>
+                        {{ form.preferred_location }}
+                        <small class="form-text text-muted">{{ form.preferred_location.help_text }}</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="id_radius_km">Alert Radius (km)</label>
+                        {{ form.radius_km }}
+                        <small class="form-text text-muted">{{ form.radius_km.help_text }}</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="id_min_quantity">Minimum Quantity</label>
+                        {{ form.min_quantity }}
+                        <small class="form-text text-muted">{{ form.min_quantity.help_text }}</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <div class="custom-control custom-checkbox">
+                            {{ form.for_self }}
+                            <label class="custom-control-label" for="id_for_self">{{ form.for_self.label }}</label>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group" id="family_member_group">
+                        <label for="id_for_family_member">Family Member</label>
+                        {{ form.for_family_member }}
+                        <small class="form-text text-muted">If this alert is for a family member, select them here</small>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> Stock Alert Policy:
+                        <ul class="mb-0">
+                            <li>Alerts are active for 7 days by default</li>
+                            <li>You'll be notified via your preferred notification methods</li>
+                            <li>You can have up to 10 active alerts at one time</li>
+                        </ul>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <i class="fas fa-bell"></i> Create Alert
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card shadow mb-4">
+            <div class="card-header bg-info text-white">
+                <h4 class="mb-0"><i class="fas fa-info-circle"></i> How Alerts Work</h4>
+            </div>
+            <div class="card-body">
+                <ol>
+                    <li>You specify the critical item you need and your location</li>
+                    <li>Our system continuously monitors inventory at stores in your area</li>
+                    <li>When stock becomes available, you receive a notification</li>
+                    <li>You can immediately reserve the item through the notification</li>
+                </ol>
+                <p>Alerts help you find critical supplies without constantly checking availability.</p>
+            </div>
+        </div>
+        
+        <div class="card shadow mb-4">
+            <div class="card-header bg-warning text-white">
+                <h4 class="mb-0"><i class="fas fa-lightbulb"></i> Tips</h4>
+            </div>
+            <div class="card-body">
+                <ul>
+                    <li>Set a reasonable radius based on how far you can travel</li>
+                    <li>For high-demand items, set lower minimum quantities</li>
+                    <li>Create separate alerts for each family member if they need different items</li>
+                    <li>Check your notification preferences to ensure you'll receive alerts</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Toggle family member dropdown based on "for self" checkbox
+    $(document).ready(function() {
+        $('#id_item_type').addClass('form-control');
+        $('#id_preferred_location').addClass('form-control');
+        $('#id_radius_km').addClass('form-control');
+        $('#id_min_quantity').addClass('form-control');
+        $('#id_for_family_member').addClass('form-control');
+        $('#id_for_self').addClass('custom-control-input');
+        
+        // Show/hide family member dropdown based on "for self" checkbox
+        function toggleFamilyMember() {
+            if ($('#id_for_self').is(':checked')) {
+                $('#family_member_group').hide();
+            } else {
+                $('#family_member_group').show();
+            }
+        }
+        
+        // Run on page load
+        toggleFamilyMember();
+        
+        // Run when checkbox changes
+        $('#id_for_self').change(function() {
+            toggleFamilyMember();
+        });
+    });
+</script>
+{% endblock %}

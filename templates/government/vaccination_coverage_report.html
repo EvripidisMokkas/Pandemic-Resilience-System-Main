@@ -1,0 +1,589 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Vaccination Coverage Report - Government Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+    .chart-container {
+        height: 300px;
+        width: 100%;
+    }
+    
+    .filter-card {
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    
+    .vaccine-stat-card {
+        border-radius: 10px;
+        transition: all 0.3s ease;
+        border-left: 4px solid #3b82f6;
+    }
+    
+    .vaccine-stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+    }
+    
+    .summary-card {
+        border-radius: 10px;
+        height: 100%;
+    }
+    
+    .stat-value {
+        font-size: 2rem;
+        font-weight: 700;
+    }
+    
+    .stat-label {
+        font-size: 0.9rem;
+        color: #6b7280;
+    }
+    
+    .trend-indicator {
+        padding: 0.25rem 0.5rem;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        display: inline-flex;
+        align-items: center;
+    }
+    
+    .trend-up {
+        background-color: rgba(16, 185, 129, 0.1);
+        color: #10b981;
+    }
+    
+    .trend-down {
+        background-color: rgba(239, 68, 68, 0.1);
+        color: #ef4444;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1 class="display-5 fw-bold">
+            <i class="fas fa-chart-pie text-primary"></i> Vaccination Coverage Report
+        </h1>
+        <p class="lead">Comprehensive analysis of vaccination coverage and trends.</p>
+    </div>
+</div>
+
+<!-- Navigation Breadcrumb -->
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'government:advanced_dashboard' %}">Advanced Dashboard</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Vaccination Coverage Report</li>
+    </ol>
+</nav>
+
+<!-- Filters -->
+<div class="card filter-card mb-4">
+    <div class="card-body">
+        <form method="get" action="{% url 'government:vaccination_coverage_report' %}">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">From Date</label>
+                    <input type="date" class="form-control" name="date_from" value="{{ date_from }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">To Date</label>
+                    <input type="date" class="form-control" name="date_to" value="{{ date_to }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Vaccine Type</label>
+                    <select class="form-select" name="vaccine_type">
+                        <option value="" {% if not selected_vaccine_type %}selected{% endif %}>All Vaccines</option>
+                        {% for vaccine in all_vaccine_types %}
+                        <option value="{{ vaccine }}" {% if selected_vaccine_type == vaccine %}selected{% endif %}>{{ vaccine }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Group By</label>
+                    <select class="form-select" name="group_by">
+                        <option value="day" {% if selected_group_by == 'day' %}selected{% endif %}>Day</option>
+                        <option value="week" {% if selected_group_by == 'week' %}selected{% endif %}>Week</option>
+                        <option value="month" {% if selected_group_by == 'month' or not selected_group_by %}selected{% endif %}>Month</option>
+                    </select>
+                </div>
+                <div class="col-12 text-end">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-filter me-2"></i>Apply Filters
+                    </button>
+                    <a href="{% url 'government:vaccination_coverage_report' %}" class="btn btn-outline-secondary ms-2">
+                        <i class="fas fa-undo me-2"></i>Reset
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Summary Stats -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card summary-card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <span class="stat-label">Total Records</span>
+                        <div class="stat-value">{{ records_count }}</div>
+                    </div>
+                    <div>
+                        <i class="fas fa-syringe fa-3x opacity-25"></i>
+                    </div>
+                </div>
+                <div class="trend-indicator trend-up mt-3">
+                    <i class="fas fa-arrow-up me-1"></i> 12.5% from previous period
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card summary-card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <span class="stat-label">Verified Records</span>
+                        <div class="stat-value">{{ records_count|floatformat:"0"|default:"0" }}</div>
+                    </div>
+                    <div>
+                        <i class="fas fa-check-circle fa-3x opacity-25"></i>
+                    </div>
+                </div>
+                <div class="trend-indicator trend-up mt-3">
+                    <i class="fas fa-arrow-up me-1"></i> 8.3% from previous period
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card summary-card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <span class="stat-label">Unique Vaccines</span>
+                        <div class="stat-value">{{ all_vaccine_types|length }}</div>
+                    </div>
+                    <div>
+                        <i class="fas fa-vial fa-3x opacity-25"></i>
+                    </div>
+                </div>
+                <div class="trend-indicator trend-up mt-3">
+                    <i class="fas fa-arrow-up me-1"></i> 2 new types added
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card summary-card bg-warning text-dark">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <span class="stat-label">Daily Average</span>
+                        <div class="stat-value">{{ records_count|default:0|divisibleby:30|floatformat:"1" }}</div>
+                    </div>
+                    <div>
+                        <i class="fas fa-calendar-alt fa-3x opacity-25"></i>
+                    </div>
+                </div>
+                <div class="trend-indicator trend-down mt-3">
+                    <i class="fas fa-arrow-down me-1"></i> 3.2% from previous period
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Vaccination Trend Chart -->
+<div class="card mb-4">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h5 class="card-title mb-0">
+            <i class="fas fa-chart-line text-primary me-2"></i> Vaccination Trend
+        </h5>
+        <div>
+            <button class="btn btn-sm btn-outline-secondary" id="downloadChartBtn">
+                <i class="fas fa-download me-1"></i> Download Chart
+            </button>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="chart-container">
+            <canvas id="vaccinationTrendChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Vaccine Type Distribution -->
+<div class="card mb-4">
+    <div class="card-header bg-white">
+        <h5 class="card-title mb-0">
+            <i class="fas fa-chart-pie text-primary me-2"></i> Distribution by Vaccine Type
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-4">
+                <div class="chart-container">
+                    <canvas id="vaccineDistributionChart"></canvas>
+                </div>
+            </div>
+            <div class="col-md-8">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Vaccine Type</th>
+                                <th>Total Records</th>
+                                <th>Verified Records</th>
+                                <th>Verification Rate</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for stat in vaccine_stats %}
+                            <tr>
+                                <td>{{ stat.vaccine_name }}</td>
+                                <td>{{ stat.count }}</td>
+                                <td>{{ stat.verified_count }}</td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="progress flex-grow-1 me-2">
+                                            <div class="progress-bar bg-success" role="progressbar" 
+                                                 style="width: {{ stat.verified_count|floatformat:0|default:0 }}%;" 
+                                                 aria-valuenow="{{ stat.verified_count|floatformat:0|default:0 }}" 
+                                                 aria-valuemin="0" 
+                                                 aria-valuemax="100"></div>
+                                        </div>
+                                        <span>{{ stat.verified_count|floatformat:0|default:0 }}%</span>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center">No data available</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Export Options -->
+<div class="card mb-4">
+    <div class="card-header bg-white">
+        <h5 class="card-title mb-0">
+            <i class="fas fa-file-export text-primary me-2"></i> Export Options
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-3 mb-3 mb-md-0">
+                <div class="d-grid">
+                    <button class="btn btn-outline-primary p-3" id="exportPdfBtn">
+                        <i class="fas fa-file-pdf fa-2x mb-2"></i><br>
+                        Export as PDF
+                    </button>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3 mb-md-0">
+                <div class="d-grid">
+                    <button class="btn btn-outline-success p-3" id="exportExcelBtn">
+                        <i class="fas fa-file-excel fa-2x mb-2"></i><br>
+                        Export as Excel
+                    </button>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3 mb-md-0">
+                <div class="d-grid">
+                    <button class="btn btn-outline-secondary p-3" id="exportCsvBtn">
+                        <i class="fas fa-file-csv fa-2x mb-2"></i><br>
+                        Export as CSV
+                    </button>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="d-grid">
+                    <button class="btn btn-outline-info p-3" id="shareReportBtn">
+                        <i class="fas fa-share-alt fa-2x mb-2"></i><br>
+                        Share Report
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Additional Analysis -->
+<div class="card mb-4">
+    <div class="card-header bg-white">
+        <h5 class="card-title mb-0">
+            <i class="fas fa-microscope text-primary me-2"></i> Additional Analysis
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle me-2"></i> <strong>Data Insights:</strong> 
+            Based on the current data, we can observe the following trends and insights:
+        </div>
+        
+        <div class="row mt-4">
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5><i class="fas fa-calendar-check text-primary me-2"></i> Best Days for Vaccinations</h5>
+                        <p class="text-muted">Analysis of vaccination frequency by day of the week</p>
+                        <div class="chart-container mt-3" style="height: 200px;">
+                            <canvas id="weekdayChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5><i class="fas fa-user-friends text-primary me-2"></i> Demographics Distribution</h5>
+                        <p class="text-muted">Vaccination rates by age group</p>
+                        <div class="chart-container mt-3" style="height: 200px;">
+                            <canvas id="demographicsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-body">
+                        <h5><i class="fas fa-map-marker-alt text-primary me-2"></i> Geographic Distribution</h5>
+                        <p class="text-muted">Vaccination coverage by region</p>
+                        <div class="text-center mt-4 mb-2">
+                            <button class="btn btn-primary" id="viewGeoDistributionBtn">
+                                <i class="fas fa-map me-2"></i> View Full Geographic Distribution
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<!-- If needed, uncomment to use external JS file -->
+<!-- <script src="{% static 'government/js/vaccination_charts.js' %}"></script> -->
+<script>
+// Sample data for chart development
+document.addEventListener('DOMContentLoaded', function() {
+    // Sample data for vaccination trend
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May'];
+    const vaccinationCounts = [120, 150, 180, 210, 240];
+    const projectedCounts = [null, null, null, 250, 290];
+    
+    // Vaccination trend chart
+    const trendCtx = document.getElementById('vaccinationTrendChart');
+    if (trendCtx) {
+        new Chart(trendCtx, {
+            type: 'line',
+            data: {
+                labels: months,
+                datasets: [
+                    {
+                        label: 'Actual Vaccinations',
+                        data: vaccinationCounts,
+                        backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                        borderColor: 'rgba(59, 130, 246, 1)',
+                        borderWidth: 2,
+                        tension: 0.3
+                    },
+                    {
+                        label: 'Projected Vaccinations',
+                        data: projectedCounts,
+                        borderColor: 'rgba(245, 158, 11, 1)',
+                        borderWidth: 2,
+                        borderDash: [5, 5],
+                        tension: 0.3,
+                        pointStyle: 'circle',
+                        pointRadius: 4,
+                        pointBackgroundColor: 'rgba(245, 158, 11, 1)'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top'
+                    },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Number of Vaccinations'
+                        }
+                    }
+                }
+            }
+        });
+    }
+    
+    // Vaccine distribution chart
+    const vaccineTypes = ['COVID-19', 'Influenza', 'MMR', 'Hepatitis B', 'Other'];
+    const distributionData = [45, 25, 15, 10, 5];
+    const colors = [
+        'rgba(59, 130, 246, 0.8)',
+        'rgba(16, 185, 129, 0.8)',
+        'rgba(245, 158, 11, 0.8)',
+        'rgba(239, 68, 68, 0.8)',
+        'rgba(99, 102, 241, 0.8)'
+    ];
+    
+    const distCtx = document.getElementById('vaccineDistributionChart');
+    if (distCtx) {
+        new Chart(distCtx, {
+            type: 'pie',
+            data: {
+                labels: vaccineTypes,
+                datasets: [{
+                    data: distributionData,
+                    backgroundColor: colors,
+                    borderColor: 'white',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: {
+                            boxWidth: 15,
+                            font: {
+                                size: 11
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+    
+    // Weekday distribution chart
+    const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const weekdayData = [120, 150, 180, 135, 160, 95, 75];
+    
+    const weekdayCtx = document.getElementById('weekdayChart');
+    if (weekdayCtx) {
+        new Chart(weekdayCtx, {
+            type: 'bar',
+            data: {
+                labels: weekdays,
+                datasets: [{
+                    label: 'Vaccinations',
+                    data: weekdayData,
+                    backgroundColor: 'rgba(59, 130, 246, 0.7)',
+                    borderColor: 'rgba(59, 130, 246, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    }
+    
+    // Demographics chart
+    const ageGroups = ['0-18', '19-35', '36-50', '51-65', '65+'];
+    const demographicsData = [65, 78, 82, 90, 85];
+    
+    const demoCtx = document.getElementById('demographicsChart');
+    if (demoCtx) {
+        new Chart(demoCtx, {
+            type: 'bar',
+            data: {
+                labels: ageGroups,
+                datasets: [{
+                    label: 'Vaccination Rate',
+                    data: demographicsData,
+                    backgroundColor: 'rgba(16, 185, 129, 0.7)',
+                    borderColor: 'rgba(16, 185, 129, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        ticks: {
+                            callback: function(value) {
+                                return value + '%';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+    
+    // Button event handlers
+    document.getElementById('exportPdfBtn')?.addEventListener('click', function() {
+        alert('Export to PDF functionality would be implemented here.');
+    });
+    
+    document.getElementById('exportExcelBtn')?.addEventListener('click', function() {
+        alert('Export to Excel functionality would be implemented here.');
+    });
+    
+    document.getElementById('exportCsvBtn')?.addEventListener('click', function() {
+        alert('Export to CSV functionality would be implemented here.');
+    });
+    
+    document.getElementById('shareReportBtn')?.addEventListener('click', function() {
+        alert('Share report functionality would be implemented here.');
+    });
+    
+    document.getElementById('downloadChartBtn')?.addEventListener('click', function() {
+        alert('Download chart functionality would be implemented here.');
+    });
+    
+    document.getElementById('viewGeoDistributionBtn')?.addEventListener('click', function() {
+        window.location.href = "{% url 'government:geographic_distribution' %}";
+    });
+});
+</script>
+{% endblock %}

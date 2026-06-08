@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+
+{% block title %}Verify Vaccination Record{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h1 class="display-4 mb-3">
+                <i class="fas fa-check-circle text-primary me-2"></i>Verify Vaccination Record
+            </h1>
+            <p class="lead">Verify the authenticity of a vaccination record in the Pandemic Resilience System.</p>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Record Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h6>User</h6>
+                            <p class="fw-bold">{{ record.user.full_name }}</p>
+                            <p>ID: {{ record.user.id }}<br>
+                               DOB: {{ record.user.date_of_birth }}<br>
+                               Role: {{ record.user.get_role_display }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Vaccine Details</h6>
+                            <p class="fw-bold">{{ record.vaccine.name }}</p>
+                            <p>Manufacturer: {{ record.vaccine.manufacturer }}<br>
+                               Disease: {{ record.vaccine.disease }}<br>
+                               Dose: {{ record.dose_number }} of {{ record.vaccine.required_doses }}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h6>Administration Details</h6>
+                            <p>Date: {{ record.date_administered }}<br>
+                               Location: {{ record.location_administered|default:"Not specified" }}<br>
+                               Provider: {{ record.provider|default:"Not specified" }}<br>
+                               Lot #: {{ record.lot_number|default:"Not specified" }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Record Information</h6>
+                            <p>Record ID: {{ record.record_identifier }}<br>
+                               Type: {{ record.get_record_type_display }}<br>
+                               Created: {{ record.created_at|date:"M d, Y H:i" }}</p>
+                        </div>
+                    </div>
+                    
+                    {% if record.certificate_file %}
+                    <div class="row mb-4">
+                        <div class="col-md-12">
+                            <h6>Certificate Document</h6>
+                            <div class="border p-3 text-center">
+                                {% if record.certificate_file.url|lower|endswith:'.pdf' %}
+                                <a href="{{ record.certificate_file.url }}" target="_blank" class="btn btn-primary">
+                                    <i class="fas fa-file-pdf me-2"></i>View PDF Certificate
+                                </a>
+                                {% else %}
+                                <img src="{{ record.certificate_file.url }}" class="img-fluid" alt="Vaccination Certificate" style="max-height: 300px;">
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <form method="post" class="mt-4">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="verification_method" class="form-label">Verification Method</label>
+                            <select name="verification_method" id="verification_method" class="form-select" required>
+                                <option value="">Select a verification method</option>
+                                <option value="visual_inspection">Visual Inspection of Certificate</option>
+                                <option value="database_check">Database Check</option>
+                                <option value="healthcare_provider">Healthcare Provider Confirmation</option>
+                                <option value="government_database">Government Database Verification</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="verification_notes" class="form-label">Verification Notes</label>
+                            <textarea name="verification_notes" id="verification_notes" class="form-control" rows="3" placeholder="Enter any notes about the verification process..."></textarea>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'vaccination:vaccination_records' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Back to Records
+                            </a>
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-check-circle"></i> Verify Record
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Verification Process</h5>
+                </div>
+                <div class="card-body">
+                    <p>As a government official, you are verifying the authenticity of this vaccination record. This process includes:</p>
+                    <ol>
+                        <li>Checking that the information provided matches official records</li>
+                        <li>Confirming the vaccine details are accurate</li>
+                        <li>Verifying the certificate document if provided</li>
+                        <li>Recording the verification method used</li>
+                    </ol>
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>Important:</strong> Once verified, this record can be used for official certificates and may be relied upon for public health measures.
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Verification Methods</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group">
+                        <li class="list-group-item d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="fw-bold">Visual Inspection</div>
+                                Examining a physical or digital certificate
+                            </div>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="fw-bold">Database Check</div>
+                                Confirming against healthcare databases
+                            </div>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="fw-bold">Provider Confirmation</div>
+                                Direct contact with the healthcare provider
+                            </div>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="fw-bold">Government Database</div>
+                                Checking official government immunization records
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

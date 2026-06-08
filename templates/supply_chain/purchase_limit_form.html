@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h1 class="display-4 mb-3">
+                <i class="fas fa-ban text-primary me-2"></i>{{ title }}
+            </h1>
+            {% if limit %}
+            <p class="lead">Update purchase limit for {{ limit.item.name }}</p>
+            {% else %}
+            <p class="lead">Create a new purchase limit for a critical item.</p>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Purchase Limit Information</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.item.id_for_label }}" class="form-label">Critical Item</label>
+                            {{ form.item.errors }}
+                            {{ form.item }}
+                            <div class="form-text">Select the critical item to apply purchase limits to</div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="{{ form.quantity_limit.id_for_label }}" class="form-label">Quantity Limit</label>
+                                {{ form.quantity_limit.errors }}
+                                {{ form.quantity_limit }}
+                                <div class="form-text">Maximum amount purchasable in the selected period</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.period.id_for_label }}" class="form-label">Period</label>
+                                {{ form.period.errors }}
+                                {{ form.period }}
+                                <div class="form-text">How often the purchase limit resets</div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.dob_schedule_type.id_for_label }}" class="form-label">Date of Birth Schedule Type</label>
+                            {{ form.dob_schedule_type.errors }}
+                            {{ form.dob_schedule_type }}
+                            <div class="form-text">Select whether purchase eligibility depends on date of birth</div>
+                        </div>
+                        
+                        <div class="mb-3 dob-schedule-detail" id="dobScheduleDetailContainer">
+                            <label for="{{ form.dob_schedule_detail.id_for_label }}" class="form-label">DOB Schedule Configuration (JSON)</label>
+                            {{ form.dob_schedule_detail.errors }}
+                            {{ form.dob_schedule_detail }}
+                            <div class="form-text">{{ form.dob_schedule_detail.help_text }}</div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="{{ form.active_from.id_for_label }}" class="form-label">Active From</label>
+                                {{ form.active_from.errors }}
+                                {{ form.active_from }}
+                                <div class="form-text">When this purchase limit becomes active</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.active_until.id_for_label }}" class="form-label">Active Until (Optional)</label>
+                                {{ form.active_until.errors }}
+                                {{ form.active_until }}
+                                <div class="form-text">When this purchase limit expires (leave empty for indefinite)</div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between mt-4">
+                            <a href="{% url 'supply_chain:purchase_limits' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Back
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> {% if limit %}Update{% else %}Create{% endif %} Purchase Limit
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">DOB Schedule Examples</h5>
+                </div>
+                <div class="card-body">
+                    <h6>Day of Week Schedule:</h6>
+                    <pre class="bg-light p-2"><code>{
+  "0,2,4,6,8": "Monday",
+  "1,3,5,7,9": "Tuesday"
+}</code></pre>
+                    <p class="small text-muted">People born in years ending with 0, 2, 4, 6, or 8 can purchase on Mondays. Those with years ending in 1, 3, 5, 7, or 9 can purchase on Tuesdays.</p>
+                    
+                    <h6 class="mt-3">Last Digit Schedule:</h6>
+                    <pre class="bg-light p-2"><code>{
+  "0": "1,11,21",
+  "1": "2,12,22",
+  "2": "3,13,23"
+}</code></pre>
+                    <p class="small text-muted">People with birth days ending in 0 can purchase on the 1st, 11th, and 21st of each month.</p>
+                </div>
+            </div>
+            
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Purchase Limit Tips</h5>
+                </div>
+                <div class="card-body">
+                    <ul>
+                        <li>Set reasonable limits that ensure fair distribution</li>
+                        <li>Consider the shelf life of items when setting periods</li>
+                        <li>For high-demand items, DOB schedules help prevent crowding</li>
+                        <li>One-time limits are good for non-consumable items like equipment</li>
+                        <li>Ensure clear communication to the public about purchase rules</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // Show/hide DOB schedule detail based on selected schedule type
+    document.addEventListener('DOMContentLoaded', function() {
+        const dobScheduleTypeSelect = document.getElementById('{{ form.dob_schedule_type.id_for_label }}');
+        const dobScheduleDetailContainer = document.getElementById('dobScheduleDetailContainer');
+        
+        function toggleDobScheduleDetail() {
+            if (dobScheduleTypeSelect.value === 'none') {
+                dobScheduleDetailContainer.style.display = 'none';
+            } else {
+                dobScheduleDetailContainer.style.display = 'block';
+            }
+        }
+        
+        // Initial toggle
+        toggleDobScheduleDetail();
+        
+        // Listen for changes
+        dobScheduleTypeSelect.addEventListener('change', toggleDobScheduleDetail);
+    });
+</script>
+{% endblock %}

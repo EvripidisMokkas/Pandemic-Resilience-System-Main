@@ -1,0 +1,157 @@
+{% extends "public/base.html" %}
+{% load static %}
+
+{% block public_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-clipboard-list"></i> My Reservations</h2>
+    <a href="{% url 'public:item_locator' %}" class="btn btn-primary">
+        <i class="fas fa-search"></i> Find More Items
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <ul class="nav nav-tabs mb-4" id="reservationTabs" role="tablist">
+            <li class="nav-item">
+                <a class="nav-link active" id="active-tab" data-toggle="tab" href="#active" role="tab" aria-controls="active" aria-selected="true">
+                    Active Reservations ({{ active_reservations.count }})
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" id="past-tab" data-toggle="tab" href="#past" role="tab" aria-controls="past" aria-selected="false">
+                    Past Reservations ({{ past_reservations.count }})
+                </a>
+            </li>
+        </ul>
+        
+        <div class="tab-content" id="reservationTabsContent">
+            <div class="tab-pane fade show active" id="active" role="tabpanel" aria-labelledby="active-tab">
+                {% if active_reservations %}
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead class="thead-dark">
+                                <tr>
+                                    <th>Item</th>
+                                    <th>Location</th>
+                                    <th>Quantity</th>
+                                    <th>Status</th>
+                                    <th>Reserved On</th>
+                                    <th>Expires</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for reservation in active_reservations %}
+                                <tr>
+                                    <td>{{ reservation.inventory_item.name }}</td>
+                                    <td>{{ reservation.merchant_location.name }}</td>
+                                    <td>{{ reservation.quantity }}</td>
+                                    <td>
+                                        {% if reservation.status == 'pending' %}
+                                            <span class="badge badge-warning">Pending</span>
+                                        {% elif reservation.status == 'confirmed' %}
+                                            <span class="badge badge-success">Confirmed</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ reservation.reservation_date|date:"M d, Y H:i" }}</td>
+                                    <td>{{ reservation.expiration_date|date:"M d, Y H:i" }}</td>
+                                    <td>
+                                        <a href="{% url 'public:reservation_detail' reservation.confirmation_code %}" class="btn btn-sm btn-info">
+                                            <i class="fas fa-info-circle"></i> Details
+                                        </a>
+                                        <a href="{% url 'public:cancel_reservation' reservation.confirmation_code %}" class="btn btn-sm btn-danger">
+                                            <i class="fas fa-times"></i> Cancel
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> You don't have any active reservations.
+                        <a href="{% url 'public:item_locator' %}" class="alert-link">Find and reserve critical items</a>
+                    </div>
+                {% endif %}
+            </div>
+            
+            <div class="tab-pane fade" id="past" role="tabpanel" aria-labelledby="past-tab">
+                {% if past_reservations %}
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead class="thead-dark">
+                                <tr>
+                                    <th>Item</th>
+                                    <th>Location</th>
+                                    <th>Quantity</th>
+                                    <th>Status</th>
+                                    <th>Reserved On</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for reservation in past_reservations %}
+                                <tr>
+                                    <td>{{ reservation.inventory_item.name }}</td>
+                                    <td>{{ reservation.merchant_location.name }}</td>
+                                    <td>{{ reservation.quantity }}</td>
+                                    <td>
+                                        {% if reservation.status == 'completed' %}
+                                            <span class="badge badge-success">Completed</span>
+                                        {% elif reservation.status == 'canceled' %}
+                                            <span class="badge badge-danger">Canceled</span>
+                                        {% elif reservation.status == 'expired' %}
+                                            <span class="badge badge-secondary">Expired</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ reservation.reservation_date|date:"M d, Y H:i" }}</td>
+                                    <td>
+                                        <a href="{% url 'public:reservation_detail' reservation.confirmation_code %}" class="btn btn-sm btn-info">
+                                            <i class="fas fa-info-circle"></i> Details
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> You don't have any past reservations.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mt-4">
+    <div class="card-header bg-info text-white">
+        <h4 class="mb-0"><i class="fas fa-info-circle"></i> About Reservations</h4>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <h5>Reservation Status Meanings</h5>
+                <ul>
+                    <li><strong>Pending:</strong> Your reservation has been created but not yet confirmed by the merchant</li>
+                    <li><strong>Confirmed:</strong> The merchant has confirmed your reservation is ready for pickup</li>
+                    <li><strong>Completed:</strong> You have picked up your reserved items</li>
+                    <li><strong>Canceled:</strong> The reservation was canceled by you or the merchant</li>
+                    <li><strong>Expired:</strong> The reservation was not picked up within the time limit</li>
+                </ul>
+            </div>
+            <div class="col-md-6">
+                <h5>Reservation Rules</h5>
+                <ul>
+                    <li>Reservations expire 24 hours after creation if not picked up</li>
+                    <li>You must present ID matching the name on the reservation at pickup</li>
+                    <li>Canceled or expired reservations cannot be reinstated</li>
+                    <li>The merchant may contact you if there are issues with your reservation</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

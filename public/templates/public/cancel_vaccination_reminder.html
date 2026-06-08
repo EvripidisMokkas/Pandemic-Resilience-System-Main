@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'public:home' %}">Home</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'public:vaccination_management' %}">Vaccination Management</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'public:vaccination_reminders' %}">Vaccination Reminders</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Cancel Reminder</li>
+                </ol>
+            </nav>
+            <h2 class="text-warning"><i class="fas fa-ban me-2"></i>Cancel Vaccination Reminder</h2>
+            <p class="text-muted">Cancel a scheduled vaccination reminder without deleting it from the system.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card shadow-sm border-warning">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Confirm Cancellation</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <h5 class="alert-heading"><i class="fas fa-exclamation-circle me-2"></i>Notice</h5>
+                        <p>You are about to cancel the following vaccination reminder. This will mark the reminder as cancelled and prevent notifications from being sent, but will keep the reminder in your history.</p>
+                    </div>
+
+                    <div class="card mb-4">
+                        <div class="card-body">
+                            <h5 class="card-title">Reminder Details</h5>
+                            <dl class="row">
+                                <dt class="col-sm-4">Family Member:</dt>
+                                <dd class="col-sm-8">{{ reminder.family_member.first_name }} {{ reminder.family_member.last_name }}</dd>
+                                
+                                <dt class="col-sm-4">Vaccine:</dt>
+                                <dd class="col-sm-8">{{ reminder.vaccination_schedule.vaccine_name }}</dd>
+                                
+                                <dt class="col-sm-4">Dose Number:</dt>
+                                <dd class="col-sm-8">{{ reminder.vaccination_schedule.dose_number }}</dd>
+                                
+                                <dt class="col-sm-4">Scheduled Date:</dt>
+                                <dd class="col-sm-8">{{ reminder.vaccination_schedule.scheduled_date }}</dd>
+                                
+                                <dt class="col-sm-4">Reminder Date:</dt>
+                                <dd class="col-sm-8">{{ reminder.reminder_date }}</dd>
+                                
+                                <dt class="col-sm-4">Notification Method:</dt>
+                                <dd class="col-sm-8">{{ reminder.get_notification_method_display }}</dd>
+                            </dl>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <h6><i class="fas fa-info-circle me-2"></i>What's the difference?</h6>
+                        <ul class="mb-0">
+                            <li><strong>Cancelling</strong> a reminder marks it as inactive but keeps it in your history.</li>
+                            <li><strong>Deleting</strong> a reminder removes it completely from the system.</li>
+                        </ul>
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="cancellation_reason" class="form-label">Reason for Cancellation (Optional)</label>
+                            <textarea class="form-control" id="cancellation_reason" name="cancellation_reason" rows="3" placeholder="Optional: Provide a reason for cancelling this reminder"></textarea>
+                            <div class="form-text">This information will be stored with the cancelled reminder for your records.</div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'public:vaccination_reminders' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Back
+                            </a>
+                            <button type="submit" class="btn btn-warning">
+                                <i class="fas fa-ban me-2"></i>Cancel Reminder
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

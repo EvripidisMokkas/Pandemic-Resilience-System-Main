@@ -1,0 +1,262 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'public:home' %}">Home</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'public:vaccination_management' %}">Vaccination Management</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'public:vaccination_records' %}">Vaccination Records</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Add Record</li>
+                </ol>
+            </nav>
+            <h2 class="text-primary">
+                <i class="fas fa-plus-circle me-2"></i>Add Vaccination Record
+                {% if family_member %}for {{ family_member.first_name }}{% endif %}
+            </h2>
+            <p class="text-muted">Add a new vaccination record for yourself or a family member.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Vaccination Details</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {% for error in form.non_field_errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        
+                        <div class="row mb-3">
+                            <label for="{{ form.family_member.id_for_label }}" class="col-md-3 col-form-label">Family Member</label>
+                            <div class="col-md-9">
+                                {{ form.family_member }}
+                                {% if form.family_member.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.family_member.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                {% if form.family_member.help_text %}
+                                    <small class="form-text text-muted">{{ form.family_member.help_text }}</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <label for="{{ form.vaccine_name.id_for_label }}" class="col-md-3 col-form-label">Vaccine Name</label>
+                            <div class="col-md-9">
+                                {{ form.vaccine_name }}
+                                {% if form.vaccine_name.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.vaccine_name.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                {% if form.vaccine_name.help_text %}
+                                    <small class="form-text text-muted">{{ form.vaccine_name.help_text }}</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <label for="{{ form.vaccine_type.id_for_label }}" class="col-md-3 col-form-label">Vaccine Type</label>
+                            <div class="col-md-9">
+                                {{ form.vaccine_type }}
+                                {% if form.vaccine_type.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.vaccine_type.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                {% if form.vaccine_type.help_text %}
+                                    <small class="form-text text-muted">{{ form.vaccine_type.help_text }}</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <label for="{{ form.date_administered.id_for_label }}" class="col-md-3 col-form-label">Date Administered</label>
+                            <div class="col-md-9">
+                                {{ form.date_administered }}
+                                {% if form.date_administered.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.date_administered.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <label for="{{ form.dose_number.id_for_label }}" class="col-md-3 col-form-label">Dose Number</label>
+                            <div class="col-md-9">
+                                {{ form.dose_number }}
+                                {% if form.dose_number.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.dose_number.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <label for="{{ form.administered_by.id_for_label }}" class="col-md-3 col-form-label">Administered By</label>
+                            <div class="col-md-9">
+                                {{ form.administered_by }}
+                                {% if form.administered_by.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.administered_by.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                {% if form.administered_by.help_text %}
+                                    <small class="form-text text-muted">{{ form.administered_by.help_text }}</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <label for="{{ form.batch_number.id_for_label }}" class="col-md-3 col-form-label">Batch Number</label>
+                            <div class="col-md-9">
+                                {{ form.batch_number }}
+                                {% if form.batch_number.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.batch_number.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                {% if form.batch_number.help_text %}
+                                    <small class="form-text text-muted">{{ form.batch_number.help_text }}</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <label for="{{ form.location.id_for_label }}" class="col-md-3 col-form-label">Location</label>
+                            <div class="col-md-9">
+                                {{ form.location }}
+                                {% if form.location.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.location.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <label for="{{ form.document.id_for_label }}" class="col-md-3 col-form-label">Documentation</label>
+                            <div class="col-md-9">
+                                {{ form.document }}
+                                {% if form.document.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.document.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                {% if form.document.help_text %}
+                                    <small class="form-text text-muted">{{ form.document.help_text }}</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <label for="{{ form.notes.id_for_label }}" class="col-md-3 col-form-label">Notes</label>
+                            <div class="col-md-9">
+                                {{ form.notes }}
+                                {% if form.notes.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.notes.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-9 offset-md-3">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save me-2"></i>Save Record
+                                </button>
+                                <a href="{% url 'public:vaccination_records' %}" class="btn btn-secondary">
+                                    <i class="fas fa-times me-2"></i>Cancel
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Tips</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <h6><i class="fas fa-info-circle me-2"></i>Why Add Vaccination Records?</h6>
+                        <p>Adding vaccination records helps you:</p>
+                        <ul>
+                            <li>Keep track of all vaccinations for your family</li>
+                            <li>Generate digital vaccination certificates</li>
+                            <li>Prove vaccination status when required</li>
+                            <li>Plan future vaccination schedules</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="alert alert-warning">
+                        <h6><i class="fas fa-exclamation-triangle me-2"></i>Important Note</h6>
+                        <p>Vaccination records must be verified by authorized personnel before you can generate official certificates.</p>
+                    </div>
+                    
+                    <div class="alert alert-success">
+                        <h6><i class="fas fa-check-circle me-2"></i>Documentation</h6>
+                        <p>Upload a photo or scan of your paper vaccination card or documentation to speed up the verification process.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Apply Bootstrap classes to form fields
+        const formControls = document.querySelectorAll('input, select, textarea');
+        formControls.forEach(function(control) {
+            if (!control.classList.contains('form-check-input')) {
+                control.classList.add('form-control');
+            }
+        });
+    });
+</script>
+{% endblock %}

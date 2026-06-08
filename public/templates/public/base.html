@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ title }} | Pandemic Resilience System{% endblock %}
+
+{% block sidebar %}
+<div class="sidebar">
+    <div class="sidebar-header">
+        <h3>Public Portal</h3>
+    </div>
+    <ul class="list-unstyled components">
+        <li {% if request.resolver_match.url_name == 'home' %}class="active"{% endif %}>
+            <a href="{% url 'public:home' %}">
+                <i class="fas fa-home"></i> Home
+            </a>
+        </li>
+        {% if user.is_authenticated %}
+            <li {% if request.resolver_match.url_name == 'profile' %}class="active"{% endif %}>
+                <a href="{% url 'public:profile' %}">
+                    <i class="fas fa-user"></i> My Profile
+                </a>
+            </li>
+            <li {% if request.resolver_match.url_name == 'family' or request.resolver_match.url_name == 'add_family_member' or request.resolver_match.url_name == 'edit_family_member' %}class="active"{% endif %}>
+                <a href="{% url 'public:family' %}">
+                    <i class="fas fa-users"></i> Family Management
+                </a>
+            </li>
+            <li {% if request.resolver_match.url_name == 'notifications' %}class="active"{% endif %}>
+                <a href="{% url 'public:notifications' %}">
+                    <i class="fas fa-bell"></i> Notifications
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'users:logout' %}">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </li>
+        {% else %}
+            <li {% if request.resolver_match.url_name == 'registration' %}class="active"{% endif %}>
+                <a href="{% url 'public:registration' %}">
+                    <i class="fas fa-user-plus"></i> Register
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'users:login' %}">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </a>
+            </li>
+        {% endif %}
+    </ul>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+            
+            {% block public_content %}{% endblock %}
+        </div>
+    </div>
+</div>
+{% endblock %}

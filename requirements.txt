@@ -1,0 +1,19 @@
+Django==4.2.10
+Pillow==10.1.0
+djangorestframework==3.14.0
+djangorestframework-simplejwt==5.3.0
+django-cors-headers==4.3.1
+python-dotenv==1.0.0
+gunicorn==21.2.0
+whitenoise==6.6.0
+setuptools>=65.0.0
+
+# Vaccination Management Dependencies
+qrcode==7.4.2
+reportlab==4.0.9
+fhir.resources==7.0.2
+
+# GIS and Location Services
+psycopg2-binary==2.9.9
+django-leaflet==0.29.0
+django-geojson==4.2.0

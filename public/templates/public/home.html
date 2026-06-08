@@ -1,0 +1,85 @@
+{% extends "public/base.html" %}
+{% load static %}
+
+{% block public_content %}
+<div class="jumbotron bg-light">
+    <h1 class="display-4">Welcome to the PRS Public Portal</h1>
+    <p class="lead">The Pandemic Resilience System helps you stay safe during public health emergencies.</p>
+    <hr class="my-4">
+    <p>Use this portal to manage your vaccination records, locate critical supplies, and keep your family safe.</p>
+    {% if not user.is_authenticated %}
+        <div class="mt-4">
+            <a href="{% url 'public:registration' %}" class="btn btn-primary btn-lg mr-2">
+                <i class="fas fa-user-plus"></i> Register
+            </a>
+            <a href="{% url 'users:login' %}" class="btn btn-outline-primary btn-lg">
+                <i class="fas fa-sign-in-alt"></i> Login
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body text-center">
+                <i class="fas fa-users fa-3x text-primary mb-3"></i>
+                <h3 class="card-title">Family Management</h3>
+                <p class="card-text">Register your family members, including children, to manage their vaccination records and eligibility for critical supplies.</p>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'public:family' %}" class="btn btn-primary">Manage Family</a>
+                {% else %}
+                    <a href="{% url 'public:registration' %}" class="btn btn-primary">Register to Start</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body text-center">
+                <i class="fas fa-syringe fa-3x text-success mb-3"></i>
+                <h3 class="card-title">Vaccination Records</h3>
+                <p class="card-text">Upload and manage vaccination records for yourself and your family members. Get reminders for upcoming doses.</p>
+                {% if user.is_authenticated %}
+                    <a href="#" class="btn btn-success">Coming Soon</a>
+                {% else %}
+                    <a href="{% url 'public:registration' %}" class="btn btn-success">Register to Start</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body text-center">
+                <i class="fas fa-shopping-basket fa-3x text-danger mb-3"></i>
+                <h3 class="card-title">Critical Item Locator</h3>
+                <p class="card-text">Find nearby stores with critical supplies in stock. Check your eligibility for purchase based on your profile.</p>
+                {% if user.is_authenticated %}
+                    <a href="#" class="btn btn-danger">Coming Soon</a>
+                {% else %}
+                    <a href="{% url 'public:registration' %}" class="btn btn-danger">Register to Start</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-2">
+    <div class="col-12">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <h4><i class="fas fa-info-circle"></i> How the PRS Works</h4>
+                <p>The Pandemic Resilience System (PRS) is designed to help manage resources during public health emergencies:</p>
+                <ul>
+                    <li>Register your household members to get personalized alerts</li>
+                    <li>Upload vaccination records to prove eligibility for certain activities</li>
+                    <li>Use our critical item locator to find essential supplies near you</li>
+                    <li>Get real-time updates on supply availability and pandemic restrictions</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

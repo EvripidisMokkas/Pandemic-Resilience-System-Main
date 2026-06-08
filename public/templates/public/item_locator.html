@@ -1,0 +1,115 @@
+{% extends "public/base.html" %}
+{% load static %}
+
+{% block public_content %}
+<div class="jumbotron bg-light">
+    <h1 class="display-4"><i class="fas fa-search-location"></i> Critical Item Locator</h1>
+    <p class="lead">Find essential supplies near you during the pandemic.</p>
+    <hr class="my-4">
+    <p>Search for items based on your location to see real-time availability. Reserve items for pickup to avoid unnecessary trips.</p>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card shadow mb-4">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="fas fa-search"></i> Search for Critical Items</h4>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{% url 'public:item_search' %}">
+                    {% csrf_token %}
+                    
+                    <div class="form-group">
+                        <label for="id_item_type">Item Type</label>
+                        {{ form.item_type }}
+                        <small class="form-text text-muted">{{ form.item_type.help_text }}</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="id_search_location">Your Location</label>
+                        {{ form.search_location }}
+                        <small class="form-text text-muted">{{ form.search_location.help_text }}</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="id_radius_km">Search Radius (km)</label>
+                        {{ form.radius_km }}
+                        <small class="form-text text-muted">{{ form.radius_km.help_text }}</small>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <i class="fas fa-search"></i> Find Items
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card shadow mb-4">
+            <div class="card-header bg-info text-white">
+                <h4 class="mb-0"><i class="fas fa-bell"></i> Stock Alerts</h4>
+            </div>
+            <div class="card-body">
+                <p>Can't find what you're looking for? Set up stock alerts to be notified when items become available near you.</p>
+                <a href="{% url 'public:stock_alerts' %}" class="btn btn-info btn-block">
+                    <i class="fas fa-bell"></i> Manage Stock Alerts
+                </a>
+            </div>
+        </div>
+        
+        <div class="card shadow mb-4">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0"><i class="fas fa-clipboard-list"></i> My Reservations</h4>
+            </div>
+            <div class="card-body">
+                <p>View and manage your current item reservations.</p>
+                <a href="{% url 'public:my_reservations' %}" class="btn btn-success btn-block">
+                    <i class="fas fa-clipboard-list"></i> View My Reservations
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mt-3">
+    <div class="card-header bg-secondary text-white">
+        <h4 class="mb-0"><i class="fas fa-info-circle"></i> How the Critical Item Locator Works</h4>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-3 text-center mb-3">
+                <i class="fas fa-search fa-3x text-primary mb-2"></i>
+                <h5>Search</h5>
+                <p>Find critical items near your location</p>
+            </div>
+            <div class="col-md-3 text-center mb-3">
+                <i class="fas fa-clipboard-check fa-3x text-success mb-2"></i>
+                <h5>Reserve</h5>
+                <p>Reserve items for pickup to guarantee availability</p>
+            </div>
+            <div class="col-md-3 text-center mb-3">
+                <i class="fas fa-store fa-3x text-info mb-2"></i>
+                <h5>Pickup</h5>
+                <p>Show your confirmation code at the store to collect your items</p>
+            </div>
+            <div class="col-md-3 text-center mb-3">
+                <i class="fas fa-bell fa-3x text-warning mb-2"></i>
+                <h5>Alerts</h5>
+                <p>Get notified when out-of-stock items become available</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Add Bootstrap classes to form fields
+    $(document).ready(function() {
+        $('#id_item_type').addClass('form-control');
+        $('#id_search_location').addClass('form-control');
+        $('#id_radius_km').addClass('form-control');
+    });
+</script>
+{% endblock %}

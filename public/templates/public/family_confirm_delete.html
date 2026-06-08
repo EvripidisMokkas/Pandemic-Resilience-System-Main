@@ -1,0 +1,39 @@
+{% extends "public/base.html" %}
+{% load static %}
+
+{% block public_content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow border-danger">
+            <div class="card-header bg-danger text-white">
+                <h3 class="mb-0"><i class="fas fa-exclamation-triangle"></i> Confirm Removal</h3>
+            </div>
+            <div class="card-body">
+                <p class="lead text-center">Are you sure you want to remove <strong>{{ family_member.first_name }} {{ family_member.last_name }}</strong> from your family?</p>
+                
+                <div class="alert alert-warning">
+                    <p><i class="fas fa-info-circle"></i> This action will:</p>
+                    <ul>
+                        <li>Remove all their information from your account</li>
+                        <li>Delete any vaccination records associated with them</li>
+                        <li>Remove their eligibility for critical supplies under your account</li>
+                    </ul>
+                    <p class="mb-0"><strong>This action cannot be undone.</strong></p>
+                </div>
+                
+                <form method="post" action="{% url 'public:remove_family_member' family_member.id %}">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-between mt-4">
+                        <a href="{% url 'public:family' %}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-trash"></i> Confirm Removal
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

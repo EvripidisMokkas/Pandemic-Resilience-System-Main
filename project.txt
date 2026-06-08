@@ -1,0 +1,482 @@
+Pandemic Resilience System (PRS) - Development & Deployment Plan
+Project Overview
+The Pandemic Resilience System (PRS) is a web-based platform for managing pandemic-related activities, including vaccination tracking, supply chain management, and public health monitoring. The system will be built using PHP, MySQL, JavaScript (Chart.js), and Apache with API support and cloud deployment.
+
+
+Project Timeline & Phases
+Phase 1: Project Setup & Database Design Tasks:
+Deﬁne project requirements & scope
+Set up the MySQL database with tables:
+•	Users, Roles, Vaccination Records, Documents, Audit Logs, Encryption Keys
+•	Create ER diagram & database schema
+•	Develop test data scripts for database population
+•	Set up local development environment (XAMPP/LAMP) Deliverables:
+	Database schema with SQL scripts
+	ER diagram & data models
+	Local MySQL instance with sample data
+
+
+Phase 2: Backend API Development Tasks:
+Develop PHP-based REST API for:
+•	User management (CRUD operations)
+•	Vaccination records retrieval & insertion
+•	Secure document uploads Audit logging
+ 
+•	Implement authentication & role-based access control
+•	Secure API endpoints with HTTPS & input validation Deliverables:
+	API documentation (Postman collection)
+	PHP API endpoints hosted locally
+	Security testing on API (SQL Injection, CSRF, etc.)
+
+
+Phase 3: Frontend Development Tasks:
+Develop HTML/CSS-based UI for:
+•	Dashboard (Vaccination insights, supply chain)
+•	User login & registration
+•	Data visualization (Charts & graphs)
+o	Implement JavaScript (AJAX) to fetch API data
+o	Integrate Chart.js for data visualization:
+•	Bar chart (Vaccination distribution)
+•	Pie chart (Vaccine types per region)
+•	Line chart (Trend of vaccinations over time)
+o	Make UI mobile-responsive Deliverables:
+	Fully functional frontend with API integration
+	Interactive charts displaying real-time data
+	Responsive design with user authentication
+
+
+Phase 4: Integration & Testing Tasks:
+•	Test API endpoints with live database
+•	Perform unit testing (PHP API functions, SQL queries)
+ 
+•	Conduct frontend testing (JavaScript, UI responsiveness)
+•	Implement bug ﬁxes & performance optimizations
+Deliverables:
+	Test cases & bug reports
+	Fully tested system on local server
+
+
+Phase 5: Deployment (Local & Cloud) Tasks:
+•	Set up Apache/Nginx web server
+•	Deploy MySQL database on cloud (AWS RDS, DigitalOcean, etc.)
+•	Upload PHP ﬁles to /var/www/html/prs/ on the cloud server
+•	Conﬁgure Virtual Hosts & SSL Certiﬁcates
+•	Set up a domain name for the application Deliverables:
+	Cloud-hosted PRS system (Production-ready)
+	SSL-secured API with HTTPS
+	Deployment documentation
+
+
+
+Final Deliverables
+✔ PRS Web Application (Hosted on cloud and/or local)
+✔ Fully functional API with secured authentication
+✔ Responsive frontend dashboard with charts
+✔ Deployment documentation & security checklist
+ 
+Tutorial: Phase 1 - Project Setup & Database Design
+Introduction
+
+This tutorial provides step-by-step instructions for setting up the MySQL database and
+local development environment for the Pandemic Resilience System (PRS). The Database schema is indicative and cannot be applied directly to PRS Objectives:
+•	Define project requirements & scope
+•	Set up MySQL database with required tables
+•	Create an ER diagram & database schema
+•	Develop test data scripts for initial database population
+•	Set up a local XAMPP/LAMP development environment
+
+
+Step 1: Define Project Requirements & Scope
+
+Pandemic Resilience System (PRS) is designed to manage:
+
+•	Users: Government officials, merchants, and public members
+
+•	Vaccination Records: Track immunization details
+
+•	Supply Chain Management: Merchant-related data
+
+•	Security Measures: Encryption keys, audit logs
+
+•	Unstructured Data Support: PDFs, images
+
+These requirements guide the database structure and system architecture.
+
+
+Step 2: Set Up MySQL Database Create a New Database
+1.	Open phpMyAdmin (if using XAMPP) or connect via MySQL CLI: CREATE DATABASE prs_database;
+2.	Select the database: USE prs_database;
+ 
+Create Required Tables 1 Users Table
+CREATE TABLE users (
+user_id INT PRIMARY KEY AUTO_INCREMENT,
+full_name VARCHAR(255) NOT NULL, email VARCHAR(255) UNIQUE NOT NULL,
+password_hash VARCHAR(255) NOT NULL, phone VARCHAR(20),
+national_id VARCHAR(50) UNIQUE NOT NULL, prs_id VARCHAR(50) UNIQUE NOT NULL,
+role_id INT NOT NULL,
+created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+FOREIGN KEY (role_id) REFERENCES roles(role_id) ON DELETE CASCADE
+);
+
+2	Roles Table
+
+CREATE TABLE roles (
+role_id INT PRIMARY KEY AUTO_INCREMENT, role_name VARCHAR(50) NOT NULL UNIQUE,
+description TEXT
+);
+
+3	Vaccination Records Table
+
+CREATE TABLE vaccination_records (
+record_id INT PRIMARY KEY AUTO_INCREMENT,
+user_id INT NOT NULL,
+vaccine_name VARCHAR(255) NOT NULL, date_administered DATE NOT NULL, dose_number INT NOT NULL,
+provider VARCHAR(255), lot_number VARCHAR(50), expiration_date DATE,
+created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+);
+
+4	Documents Table (For PDFs & Images)
+
+CREATE TABLE documents (
+document_id INT PRIMARY KEY AUTO_INCREMENT, file_type VARCHAR(50) NOT NULL,
+ 
+file_path TEXT NOT NULL, uploaded_by INT NOT NULL, related_record_id INT,
+upload_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+FOREIGN KEY (uploaded_by) REFERENCES users(user_id) ON DELETE CASCADE,
+FOREIGN KEY (related_record_id) REFERENCES vaccination_records(record_id) ON DELETE SET NULL
+);
+
+5	Audit Logs Table
+
+CREATE TABLE audit_logs (
+log_id INT PRIMARY KEY AUTO_INCREMENT,
+user_id INT NOT NULL,
+action VARCHAR(255) NOT NULL,
+entity_affected VARCHAR(100), record_id INT,
+timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+);
+
+6	Encryption Keys Table
+
+CREATE TABLE encryption_keys (
+key_id INT PRIMARY KEY AUTO_INCREMENT, key_type VARCHAR(50) NOT NULL,
+key_value TEXT NOT NULL, owner VARCHAR(50),
+created_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+
+Step 3: Create an ER Diagram
+
+1.	Use MySQL Workbench or draw.io to create an ER diagram.
+
+2.	Include tables Users, Roles, Vaccination Records, Documents, Audit Logs, and Encryption Keys.
+3.	Define relationships (Foreign Keys) between tables.
+
+
+Step 4: Develop Test Data Scripts
+ 
+Insert Sample Roles
+
+INSERT INTO roles (role_name, description) VALUES
+('Government Official', 'Can monitor vaccination and supply chain'), ('Merchant', 'Can manage pandemic-related supplies'),
+('Public Member', 'Can track vaccination records');
+
+Insert Sample Users
+
+INSERT INTO users (full_name, email, password_hash, phone, national_id, prs_id, role_id) VALUES
+('Alice Johnson', 'alice@gov.org', SHA2('securepassword', 256), '+1234567890', 'GOV12345', 'PRS001', 1),
+('Bob Merchant', 'bob@merchant.com', SHA2('merchantpass', 256), '+1987654321', 'MER12345', 'PRS002', 2);
+
+Insert Sample Vaccination Records
+
+INSERT INTO vaccination_records (user_id, vaccine_name, date_administered, dose_number, provider, lot_number, expiration_date) VALUES
+(1, 'COVID-19 Vaccine AstraZeneca', '2023-01-10', 1, 'City Health
+Clinic', 'AZ-12345', '2023-12-31');
+
+
+Step 5: Set Up Local Development Environment Install XAMPP (Windows/macOS/Linux)
+1.	Download XAMPP from Apache Friends.
+
+2.	Install and open the XAMPP Control Panel.
+
+3.	Start Apache & MySQL.
+
+4.	Open phpMyAdmin (http://localhost/phpmyadmin) and create prs_database.
+
+
+Deliverables
+
+✔ Database schema with SQL scripts
+✔ ER diagram & data models
+✔ Local MySQL instance with sample data
+ 
+
+ 
+Tutorial: Phase 2 - Backend API Development
+Introduction
+This tutorial provides step-by-step instructions for developing the PHP-based REST API for the Pandemic Resilience System (PRS). The API will support user management, vaccination record handling, document uploads, and audit logging.
+Objectives:
+Develop PHP-based REST API for:
+•	User management (CRUD operations)
+•	Vaccination records retrieval & insertion
+•	Secure document uploads
+•	Audit logging : Implement authentication & role-based access control , Secure API endpoints with HTTPS & input validation
+Deliverables:
+•	API documentation (Postman collection)
+•	PHP API endpoints hosted locally
+•	Security testing on API (SQL Injection, CSRF, etc.)
+
+
+Step 1: Set Up API Environment Install Required Software
+Ensure you have the following installed:
+•	PHP (>=7.4)
+•	MySQL
+•	Apache/Nginx (via XAMPP/LAMP)
+•	Postman (for API testing)
+� Conﬁgure Apache for API Support
+1.	Enable mod_rewrite for URL routing.
+2.	Update .htaccess ﬁle to allow clean API URLs:
+ 
+3.	RewriteEngine On
+4.	RewriteCond %{REQUEST_FILENAME} !-f
+5.	RewriteRule ^ api.php [QSA,L]
+
+
+Step 2: Develop API Endpoints Database Connection (db.php)
+<?php
+$host = 'localhost';
+$dbname = 'prs_database';
+$username = 'root';
+$password = '';
+$conn = new mysqli($host, $username, $password, $dbname); if ($conn->connect_error) {
+die("Connection failed: " . $conn->connect_error);
+}
+?>
+
+
+API Routing (api.php)
+<?php
+require 'db.php';
+header('Content-Type: application/json');
+
+$method = $_SERVER['REQUEST_METHOD'];
+$request = explode('/', trim($_SERVER['PATH_INFO'], '/'));
+
+if ($method === 'GET' && $request[0] === 'users') {
+$result = $conn->query("SELECT * FROM users");
+echo json_encode($result->fetch_all(MYSQLI_ASSOC));
+}
+?>
+
+
+Create User API
+if ($method === 'POST' && $request[0] === 'users') {
+$data = json_decode(file_get_contents("php://input"), true);
+$stmt = $conn->prepare("INSERT INTO users (full_name, email, password_hash, role_id) VALUES (?, ?, ?, ?)");
+ 
+$stmt->bind_param("sssi", $data['full_name'], $data['email'], password_hash($data['password'], PASSWORD_DEFAULT), $data['role_id']);
+echo json_encode(["status" => $stmt->execute() ? "success" : "error"]);
+}
+
+
+Step 3: Implement Authentication & Role-Based Access User Login & JWT Authentication
+require 'jwt_handler.php';
+
+
+if ($method === 'POST' && $request[0] === 'login') {
+$data = json_decode(file_get_contents("php://input"), true);
+$stmt = $conn->prepare("SELECT user_id, password_hash FROM users WHERE email = ?");
+$stmt->bind_param("s", $data['email']);
+$stmt->execute();
+$stmt->bind_result($user_id, $password_hash);
+$stmt->fetch();
+if (password_verify($data['password'], $password_hash)) { echo json_encode(["token" => createJWT($user_id)]);
+} else {
+echo json_encode(["error" => "Invalid credentials"]);
+}
+}
+
+
+Secure API Endpoints with JWT Middleware
+function authenticate() {
+$headers = getallheaders();
+if (!isset($headers['Authorization']) ||
+!validateJWT($headers['Authorization'])) { http_response_code(403); die(json_encode(["error" => "Access Denied"]));
+}
+}
+
+
+Step 4: Secure Document Uploads
+if ($method === 'POST' && $request[0] === 'upload') {
+ 
+authenticate();
+if (isset($_FILES['file'])) {
+$file_name = basename($_FILES['file']['name']); move_uploaded_file($_FILES['file']['tmp_name'], "uploads/" .
+$file_name);
+echo json_encode(["status" => "success", "file_path" => "uploads/$file_name"]);
+}
+}
+
+
+Step 5: Security Testing SQL Injection Protection
+•	Use prepared statements ($stmt->bind_param()).
+•	Reject malformed SQL inputs.
+CSRF Protection
+•	Generate CSRF tokens for sensitive actions.
+•	Require token validation on form submissions. API Security Hardening
+•	Enforce HTTPS for all requests.
+•	Limit failed login attempts.
+•	Validate JWT expiration times.
+
+
+Deliverables
+•	API documentation (Postman collection)
+•	Fully working PHP API with authentication & security
+•	Security audit report (SQL Injection, CSRF tests)
+ 
+Tutorial: Phase 3 - Frontend Development
+Introduction
+This tutorial provides step-by-step instructions for developing the frontend UI for the Pandemic Resilience System (PRS). The frontend will include user authentication, a data visualization dashboard, and API integration for real-time insights.
+Objectives:
+Develop HTML/CSS-based UI for:
+•	Dashboard (Vaccination insights, supply chain)
+•	User login & registration
+•	Data visualization (Charts & graphs)
+o	Implement JavaScript (AJAX) to fetch API data
+o	Integrate Chart.js for data visualization:
+•	Bar chart (Vaccination distribution)
+•	Pie chart (Vaccine types per region)
+•	Line chart (Trend of vaccinations over time)
+•	Make UI mobile-responsive
+Deliverables:
+•	Functional frontend with API integration
+•	Interactive charts displaying real-time data
+•	Responsive design with user authentication
+
+
+Step 1: Set Up Frontend Development Environment Install Required Tools
+•	Text Editor/IDE: VS Code, Sublime Text, or Atom
+•	Web Server: XAMPP (for local PHP support)
+•	Libraries:
+o	Chart.js for data visualization
+ 
+o	Bootstrap (for UI responsiveness)
+Folder Structure
+/prs-frontend/
+│── index.html	# Dashboard Page
+│── login.html	# User Login Page
+│── register.html # User Registration Page
+│── css/
+│  └── styles.css  # Stylesheet
+│── js/
+│ └── scripts.js # JavaScript for API calls & Chart.js
+│── assets/	# Images & icons
+└── api/	# API integration ﬁles
+
+Step 2: Build User Authentication Pages Create Login Page (login.html)
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Login | PRS</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="login-container">
+<h2>Login</h2>
+<form id="loginForm">
+<input type="email" id="email" placeholder="Email" required>
+<input type="password" id="password" placeholder="Password"
+required>
+<button type="submit">Login</button>
+</form>
+<p>New user? <a href="register.html">Register here</a></p>
+</div>
+<script src="js/scripts.js"></script>
+</body>
+</html>
+
+
+Create User Registration Page (register.html)
+<form id="registerForm">
+<input type="text" id="full_name" placeholder="Full Name" required>
+<input type="email" id="email" placeholder="Email" required>
+ 
+<input type="password" id="password" placeholder="Password" required>
+<button type="submit">Register</button>
+</form>
+
+
+Step 3: Create the Dashboard (index.html)
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Dashboard | PRS</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<h2>Vaccination Insights</h2>
+<canvas id="barChart"></canvas>
+<canvas id="pieChart"></canvas>
+<canvas id="lineChart"></canvas>
+<script src="js/scripts.js"></script>
+</body>
+</html>
+
+
+Step 4: Fetch API Data & Display Charts
+
+
+JavaScript (scripts.js)
+document.addEventListener("DOMContentLoaded", function() { fetch('api.php?action=get_vaccination_data')
+.then(response => response.json())
+.then(data => {
+const labels = data.map(item => item.full_name); const doses = data.map(item => item.dose_number); const vaccineCounts = {};
+data.forEach(item => { vaccineCounts[item.vaccine_name] =
+(vaccineCounts[item.vaccine_name] || 0) + 1;
+});
+
+const pieLabels = Object.keys(vaccineCounts); const pieData = Object.values(vaccineCounts);
+
+// Bar Chart
+const ctx = document.getElementById('barChart').getContext('2d'); new Chart(ctx, {
+type: 'bar', data: {
+labels: labels,
+ 
+datasets: [{
+label: 'Number of Doses', data: doses,
+backgroundColor: 'rgba(75, 192, 192, 0.2)',
+borderColor: 'rgba(75, 192, 192, 1)',
+borderWidth: 1
+}]
+},
+options: { responsive: true }
+});
+
+// Pie Chart const pieCtx =
+document.getElementById('pieChart').getContext('2d'); new Chart(pieCtx, {
+type: 'pie', data: {
+labels: pieLabels, datasets: [{
+data: pieData,
+backgroundColor: ['#ff6384', '#36a2eb', '#ffce56']
+}]
+}
+});
+})
+.catch(error => console.error('Error fetching data:', error));
+});
+
+
+Step 5: Make UI Mobile-Responsive (styles.css)
+body { font-family: Arial, sans-serif; } canvas { max-width: 100%; }
+@media (max-width: 768px) { canvas { width: 100%; }
+}
+
+
+Deliverables
+•	Fully functional frontend with API integration
+•	Interactive charts displaying real-time data
+•	Responsive design with user authentication

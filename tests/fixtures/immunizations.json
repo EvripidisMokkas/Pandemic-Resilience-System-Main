@@ -1,0 +1,198 @@
+[
+  {
+    "resourceType": "Immunization",
+    "id": "test-imm-1",
+    "status": "completed",
+    "vaccineCode": {
+      "coding": [
+        {
+          "system": "http://snomed.info/sct",
+          "code": "39114911000001105",
+          "display": "COVID-19 mRNA Vaccine BNT162b2 30micrograms/0.3ml dose"
+        }
+      ],
+      "text": "Pfizer COVID-19 Vaccine"
+    },
+    "patient": {
+      "reference": "Patient/test-patient-1"
+    },
+    "occurrenceDateTime": "2023-01-15T10:30:00Z",
+    "lotNumber": "EX9283",
+    "site": {
+      "coding": [
+        {
+          "system": "http://snomed.info/sct",
+          "code": "368208006",
+          "display": "Left upper arm structure"
+        }
+      ],
+      "text": "Left Arm"
+    },
+    "performer": [
+      {
+        "actor": {
+          "display": "NHS Vaccination Centre"
+        }
+      }
+    ],
+    "protocolApplied": [
+      {
+        "doseNumberPositiveInt": 1
+      }
+    ],
+    "extension": [
+      {
+        "url": "https://fhir.nhs.uk/StructureDefinition/Extension-Immunization-VaccinationProcedure",
+        "valueCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "1324681000000101",
+              "display": "Administration of first dose of SARS-CoV-2 vaccine"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "resourceType": "Immunization",
+    "id": "test-imm-2",
+    "status": "completed",
+    "vaccineCode": {
+      "coding": [
+        {
+          "system": "http://snomed.info/sct",
+          "code": "39114911000001105",
+          "display": "COVID-19 mRNA Vaccine BNT162b2 30micrograms/0.3ml dose"
+        }
+      ],
+      "text": "Pfizer COVID-19 Vaccine"
+    },
+    "patient": {
+      "reference": "Patient/test-patient-1"
+    },
+    "occurrenceDateTime": "2023-04-15T11:45:00Z",
+    "lotNumber": "EX9284",
+    "site": {
+      "coding": [
+        {
+          "system": "http://snomed.info/sct",
+          "code": "368208006",
+          "display": "Left upper arm structure"
+        }
+      ],
+      "text": "Left Arm"
+    },
+    "performer": [
+      {
+        "actor": {
+          "display": "NHS Vaccination Centre"
+        }
+      }
+    ],
+    "protocolApplied": [
+      {
+        "doseNumberPositiveInt": 2
+      }
+    ],
+    "extension": [
+      {
+        "url": "https://fhir.nhs.uk/StructureDefinition/Extension-Immunization-VaccinationProcedure",
+        "valueCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "1324691000000104",
+              "display": "Administration of second dose of SARS-CoV-2 vaccine"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "resourceType": "Immunization",
+    "id": "test-imm-3",
+    "status": "completed",
+    "vaccineCode": {
+      "coding": [
+        {
+          "system": "http://hl7.org/fhir/sid/cvx",
+          "code": "207",
+          "display": "COVID-19 vaccine, mRNA, LNP-S, PF, 100 mcg/0.5mL dose"
+        }
+      ],
+      "text": "Moderna COVID-19 Vaccine"
+    },
+    "patient": {
+      "reference": "Patient/test-patient-2"
+    },
+    "occurrenceDateTime": "2023-02-20T09:15:00Z",
+    "lotNumber": "MOD12345",
+    "site": {
+      "coding": [
+        {
+          "system": "http://snomed.info/sct",
+          "code": "368208006",
+          "display": "Left upper arm structure"
+        }
+      ],
+      "text": "Left Arm"
+    },
+    "performer": [
+      {
+        "actor": {
+          "display": "NHS Vaccination Centre"
+        }
+      }
+    ],
+    "protocolApplied": [
+      {
+        "doseNumberPositiveInt": 1
+      }
+    ]
+  },
+  {
+    "resourceType": "Immunization",
+    "id": "test-imm-4",
+    "status": "completed",
+    "vaccineCode": {
+      "coding": [
+        {
+          "system": "http://hl7.org/fhir/sid/cvx",
+          "code": "208",
+          "display": "COVID-19 vaccine, vector-nr, rS-ChAdOx1, PF, 0.5 ml"
+        }
+      ],
+      "text": "AstraZeneca COVID-19 Vaccine"
+    },
+    "patient": {
+      "reference": "Patient/test-patient-3"
+    },
+    "occurrenceDateTime": "2023-03-10T14:20:00Z",
+    "lotNumber": "AZ45678",
+    "site": {
+      "coding": [
+        {
+          "system": "http://snomed.info/sct",
+          "code": "368209003",
+          "display": "Right upper arm structure"
+        }
+      ],
+      "text": "Right Arm"
+    },
+    "performer": [
+      {
+        "actor": {
+          "display": "CDC Vaccination Center"
+        }
+      }
+    ],
+    "protocolApplied": [
+      {
+        "doseNumberPositiveInt": 1
+      }
+    ]
+  }
+]

@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+
+{% block title %}Inventory Tracking{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h1 class="display-4 mb-3">
+                <i class="fas fa-warehouse text-primary me-2"></i>Inventory Tracking
+            </h1>
+            <p class="lead">Monitor inventory levels of critical items across merchant locations.</p>
+        </div>
+    </div>
+    
+    <!-- Filter Controls -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="fas fa-filter me-2"></i>Filter Inventory</h5>
+                </div>
+                <div class="card-body">
+                    <form method="get" class="row g-3">
+                        <div class="col-md-5">
+                            <label class="form-label">Merchant</label>
+                            <select name="merchant_id" class="form-select">
+                                <option value="">All Merchants</option>
+                                {% for merchant in merchants %}
+                                <option value="{{ merchant.id }}" {% if selected_merchant == merchant.id|stringformat:"i" %}selected{% endif %}>
+                                    {{ merchant.business_name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label">Item</label>
+                            <select name="item_id" class="form-select">
+                                <option value="">All Items</option>
+                                {% for item in items %}
+                                <option value="{{ item.id }}" {% if selected_item == item.id|stringformat:"i" %}selected{% endif %}>
+                                    {{ item.name }} ({{ item.category.name }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-2 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-search"></i> Apply Filters
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Inventory Stats -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card bg-primary text-white shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Total Inventory Items</h5>
+                    <h2 class="display-4">{{ inventories.count }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-warning text-dark shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Low Stock Items</h5>
+                    <h2 class="display-4">{{ low_stock }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-success text-white shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Total Merchants</h5>
+                    <h2 class="display-4">{{ merchants.count }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Inventory Table -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-boxes me-2"></i>Current Inventory</h5>
+                    <a href="{% url 'supply_chain:update_inventory' %}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-plus"></i> Update Inventory
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if inventories %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th>Category</th>
+                                    <th>Merchant</th>
+                                    <th>Location</th>
+                                    <th>Quantity</th>
+                                    <th>Status</th>
+                                    <th>Last Updated</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for inventory in inventories %}
+                                <tr>
+                                    <td>{{ inventory.item.name }}</td>
+                                    <td>
+                                        <span class="badge 
+                                            {% if inventory.item.category.priority_level <= 3 %}bg-success
+                                            {% elif inventory.item.category.priority_level <= 6 %}bg-warning
+                                            {% else %}bg-danger{% endif %}">
+                                            {{ inventory.item.category.name }}
+                                        </span>
+                                    </td>
+                                    <td>{{ inventory.location.merchant.business_name }}</td>
+                                    <td>{{ inventory.location.name }}</td>
+                                    <td>
+                                        <strong>{{ inventory.quantity }}</strong> {{ inventory.item.unit_of_measure }}(s)
+                                    </td>
+                                    <td>
+                                        {% if inventory.quantity <= 0 %}
+                                        <span class="badge bg-danger">Out of Stock</span>
+                                        {% elif inventory.quantity < 10 %}
+                                        <span class="badge bg-warning text-dark">Low Stock</span>
+                                        {% else %}
+                                        <span class="badge bg-success">In Stock</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ inventory.last_updated|date:"M d, Y H:i" }}</td>
+                                    <td>
+                                        <a href="{% url 'supply_chain:update_inventory' %}?location={{ inventory.location.id }}&item={{ inventory.item.id }}" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-edit"></i> Update
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i> No inventory records found. Please update inventory for merchant locations.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Map View -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="fas fa-map-marked-alt me-2"></i>Inventory Map</h5>
+                </div>
+                <div class="card-body">
+                    <div id="inventory-map" style="height: 400px;">
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i> Map view requires location coordinates for merchant locations. This feature will be implemented in a future update.
+                        </div>
+                        <!-- Map will be implemented here using Leaflet.js -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

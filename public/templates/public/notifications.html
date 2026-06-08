@@ -1,0 +1,104 @@
+{% extends "public/base.html" %}
+{% load static %}
+{% load public_extras %}
+
+{% block public_content %}
+<div class="card shadow">
+    <div class="card-header bg-primary text-white">
+        <h3 class="mb-0"><i class="fas fa-bell"></i> Notification Preferences</h3>
+    </div>
+    <div class="card-body">
+        <p class="lead">Choose how you want to receive important alerts and updates from the Pandemic Resilience System.</p>
+        
+        <form method="post" action="{% url 'public:notifications' %}">
+            {% csrf_token %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>Notification Type</th>
+                            <th>Description</th>
+                            <th>Method</th>
+                            <th>Enable</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for notification_type, notification_label in notification_types %}
+                            {% with preference=preferences|get_item:notification_type %}
+                                <tr>
+                                    <td><strong>{{ notification_label }}</strong></td>
+                                    <td>
+                                        {% if notification_type == 'supply' %}
+                                            Get alerts when critical supplies become available in your area
+                                        {% elif notification_type == 'vaccination' %}
+                                            Reminders for vaccination appointments and new eligibility
+                                        {% elif notification_type == 'restriction' %}
+                                            Updates when pandemic restrictions change
+                                        {% elif notification_type == 'eligibility' %}
+                                            Notifications when you or family members become eligible for services
+                                        {% elif notification_type == 'news' %}
+                                            General news and updates about the PRS system
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <select name="method_{{ notification_type }}" class="form-control">
+                                            {% for method_code, method_label in notification_methods %}
+                                                <option value="{{ method_code }}" {% if preference.notification_method == method_code %}selected{% endif %}>
+                                                    {{ method_label }}
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <div class="custom-control custom-switch">
+                                            <input type="checkbox" class="custom-control-input" 
+                                                   id="enabled_{{ notification_type }}" 
+                                                   name="enabled_{{ notification_type }}"
+                                                   {% if preference.enabled %}checked{% endif %}>
+                                            <label class="custom-control-label" for="enabled_{{ notification_type }}">
+                                                {% if preference.enabled %}
+                                                    <span class="text-success">Enabled</span>
+                                                {% else %}
+                                                    <span class="text-danger">Disabled</span>
+                                                {% endif %}
+                                            </label>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endwith %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="alert alert-info mt-3">
+                <i class="fas fa-info-circle"></i> <strong>Note:</strong> 
+                Email notifications will be sent to <strong>{{ user.email }}</strong>. 
+                SMS notifications require a valid phone number in your profile.
+            </div>
+            
+            <div class="form-group text-center mt-4">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Save Preferences
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Toggle display of enabled/disabled text when switch changes
+    $(document).ready(function() {
+        $('.custom-control-input').change(function() {
+            var label = $(this).siblings('.custom-control-label');
+            if ($(this).is(':checked')) {
+                label.html('<span class="text-success">Enabled</span>');
+            } else {
+                label.html('<span class="text-danger">Disabled</span>');
+            }
+        });
+    });
+</script>
+{% endblock %}

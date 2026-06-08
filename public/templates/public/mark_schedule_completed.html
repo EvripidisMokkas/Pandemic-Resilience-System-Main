@@ -1,0 +1,174 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'public:home' %}">Home</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'public:vaccination_management' %}">Vaccination Management</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'public:vaccination_schedules' %}">Vaccination Schedules</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Mark Completed</li>
+                </ol>
+            </nav>
+            <h2 class="text-success"><i class="fas fa-check-circle me-2"></i>Mark Vaccination as Completed</h2>
+            <p class="text-muted">Record the completion of a scheduled vaccination.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Schedule Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="card mb-4">
+                        <div class="card-body">
+                            <dl class="row">
+                                <dt class="col-sm-4">Family Member:</dt>
+                                <dd class="col-sm-8">{{ schedule.family_member.first_name }} {{ schedule.family_member.last_name }}</dd>
+                                
+                                <dt class="col-sm-4">Vaccine:</dt>
+                                <dd class="col-sm-8">{{ schedule.vaccine_name }}</dd>
+                                
+                                <dt class="col-sm-4">Vaccine Type:</dt>
+                                <dd class="col-sm-8">{{ schedule.vaccine_type }}</dd>
+                                
+                                <dt class="col-sm-4">Dose Number:</dt>
+                                <dd class="col-sm-8">{{ schedule.dose_number }}</dd>
+                                
+                                <dt class="col-sm-4">Scheduled Date:</dt>
+                                <dd class="col-sm-8">{{ schedule.scheduled_date }}</dd>
+                                
+                                <dt class="col-sm-4">Notes:</dt>
+                                <dd class="col-sm-8">{{ schedule.notes|default:"No notes provided" }}</dd>
+                            </dl>
+                        </div>
+                    </div>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        {% if available_records %}
+                            <div class="mb-4">
+                                <h5>Link to an Existing Vaccination Record</h5>
+                                <p class="text-muted">If you've already added a vaccination record for this scheduled vaccination, you can link it here.</p>
+                                
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="completion_method" id="method_existing" value="existing" checked>
+                                    <label class="form-check-label" for="method_existing">
+                                        Link to an existing vaccination record
+                                    </label>
+                                </div>
+                                
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="radio" name="completion_method" id="method_no_record" value="no_record">
+                                    <label class="form-check-label" for="method_no_record">
+                                        Just mark as completed (no vaccination record)
+                                    </label>
+                                </div>
+                                
+                                <div id="existing-record-section" class="mt-3">
+                                    <div class="mb-3">
+                                        <label for="record_id" class="form-label">Select Vaccination Record</label>
+                                        <select class="form-select" id="record_id" name="record_id">
+                                            <option value="">-- Select a vaccination record --</option>
+                                            {% for record in available_records %}
+                                                <option value="{{ record.id }}">
+                                                    {{ record.vaccine_name }} - Dose {{ record.dose_number }} ({{ record.date_administered }})
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+                                        <div class="form-text">Select the vaccination record that corresponds to this scheduled vaccination.</div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% else %}
+                            <div class="alert alert-info mb-4">
+                                <p>No existing vaccination records found for this vaccine and dose. You can:</p>
+                                <ul class="mb-0">
+                                    <li>Just mark this schedule as completed, or</li>
+                                    <li><a href="{% url 'public:add_vaccination_record_for_member' schedule.family_member.id %}" class="alert-link">Add a new vaccination record</a> before marking as completed</li>
+                                </ul>
+                            </div>
+                            <input type="hidden" name="completion_method" value="no_record">
+                        {% endif %}
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'public:vaccination_schedules' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Cancel
+                            </a>
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-check-circle me-2"></i>Mark as Completed
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">What Happens Next?</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-success">
+                        <h6><i class="fas fa-check-circle me-2"></i>When Marking as Completed</h6>
+                        <p class="mb-0">When you mark a vaccination as completed:</p>
+                        <ul class="mb-0">
+                            <li>The schedule status changes to "Completed"</li>
+                            <li>Any pending reminders are cancelled</li>
+                            <li>It moves to the "Completed" tab on the schedules page</li>
+                            <li>If linked to a vaccination record, you can track details and generate certificates</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <h6><i class="fas fa-lightbulb me-2"></i>Recommendation</h6>
+                        <p class="mb-0">For best record-keeping, we recommend always creating a vaccination record with full details and documentation, then linking it to your completed schedule.</p>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <a href="{% url 'public:add_vaccination_record_for_member' schedule.family_member.id %}" class="btn btn-primary w-100">
+                            <i class="fas fa-plus-circle me-2"></i>Add New Vaccination Record
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Toggle between linking to existing record and just marking as completed
+        const methodExisting = document.getElementById('method_existing');
+        const methodNoRecord = document.getElementById('method_no_record');
+        const existingRecordSection = document.getElementById('existing-record-section');
+        
+        if (methodExisting && methodNoRecord && existingRecordSection) {
+            function updateVisibility() {
+                if (methodExisting.checked) {
+                    existingRecordSection.style.display = 'block';
+                } else {
+                    existingRecordSection.style.display = 'none';
+                }
+            }
+            
+            methodExisting.addEventListener('change', updateVisibility);
+            methodNoRecord.addEventListener('change', updateVisibility);
+            
+            // Initial visibility
+            updateVisibility();
+        }
+    });
+</script>
+{% endblock %}

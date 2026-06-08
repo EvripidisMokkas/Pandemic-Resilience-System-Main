@@ -1,0 +1,462 @@
+{% extends 'merchant/base_merchant.html' %}
+{% load static %}
+
+{% block merchant_title %}Location Management{% endblock %}
+
+{% block page_title %}Location Management{% endblock %}
+{% block page_subtitle %}Add and manage your business locations.{% endblock %}
+
+{% block merchant_content %}
+<div class="row mb-4">
+    <div class="col-lg-8">
+        <div class="card merchant-card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-map-marker-alt text-primary me-2"></i> Your Locations
+                </h5>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addLocationModal">
+                    <i class="fas fa-plus me-2"></i> Add New Location
+                </button>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th scope="col">Location Name</th>
+                                <th scope="col">Address</th>
+                                <th scope="col">Staff</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for location in locations %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="location-icon me-3 bg-light text-primary">
+                                            <i class="fas fa-store"></i>
+                                        </div>
+                                        <div>
+                                            <h6 class="mb-0">{{ location.name }}</h6>
+                                            <small class="text-muted">{{ location.location_type }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    {{ location.address_line1 }}<br>
+                                    <small class="text-muted">{{ location.city }}, {{ location.state_province }} {{ location.postal_code }}</small>
+                                </td>
+                                <td>{{ location.staff_count }}</td>
+                                <td>
+                                    {% if location.is_active %}
+                                    <span class="badge bg-success">Active</span>
+                                    {% else %}
+                                    <span class="badge bg-danger">Inactive</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="dropdown">
+                                        <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                            Actions
+                                        </button>
+                                        <ul class="dropdown-menu">
+                                            <li><a class="dropdown-item" href="{% url 'merchant:location_detail' location.id %}"><i class="fas fa-eye me-2"></i> View Details</a></li>
+                                            <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#editLocationModal{{ location.id }}"><i class="fas fa-edit me-2"></i> Edit</a></li>
+                                            <li><a class="dropdown-item" href="{% url 'merchant:location_inventory' location.id %}"><i class="fas fa-boxes me-2"></i> Inventory</a></li>
+                                            <li><hr class="dropdown-divider"></li>
+                                            {% if location.is_active %}
+                                            <li><a class="dropdown-item text-danger" href="#" data-bs-toggle="modal" data-bs-target="#deactivateLocationModal{{ location.id }}"><i class="fas fa-store-slash me-2"></i> Deactivate</a></li>
+                                            {% else %}
+                                            <li><a class="dropdown-item text-success" href="{% url 'merchant:activate_location' location.id %}"><i class="fas fa-store-alt me-2"></i> Activate</a></li>
+                                            {% endif %}
+                                        </ul>
+                                    </div>
+                                </td>
+                            </tr>
+
+                            <!-- Edit Location Modal -->
+                            <div class="modal fade" id="editLocationModal{{ location.id }}" tabindex="-1" aria-labelledby="editLocationModalLabel{{ location.id }}" aria-hidden="true">
+                                <div class="modal-dialog modal-lg">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title" id="editLocationModalLabel{{ location.id }}">Edit Location</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                        </div>
+                                        <form method="post" action="{% url 'merchant:edit_location' location.id %}" class="needs-validation" novalidate>
+                                            {% csrf_token %}
+                                            <div class="modal-body">
+                                                <div class="row mb-3">
+                                                    <div class="col-md-6">
+                                                        <label for="name{{ location.id }}" class="form-label">Location Name</label>
+                                                        <input type="text" class="form-control" id="name{{ location.id }}" name="name" value="{{ location.name }}" required>
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <label for="location_type{{ location.id }}" class="form-label">Location Type</label>
+                                                        <select class="form-select" id="location_type{{ location.id }}" name="location_type" required>
+                                                            <option value="retail" {% if location.location_type == 'retail' %}selected{% endif %}>Retail Store</option>
+                                                            <option value="warehouse" {% if location.location_type == 'warehouse' %}selected{% endif %}>Warehouse</option>
+                                                            <option value="office" {% if location.location_type == 'office' %}selected{% endif %}>Office</option>
+                                                            <option value="distribution" {% if location.location_type == 'distribution' %}selected{% endif %}>Distribution Center</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="row mb-3">
+                                                    <div class="col-md-6">
+                                                        <label for="phone{{ location.id }}" class="form-label">Phone Number</label>
+                                                        <input type="tel" class="form-control" id="phone{{ location.id }}" name="phone" value="{{ location.phone }}">
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <label for="email{{ location.id }}" class="form-label">Email</label>
+                                                        <input type="email" class="form-control" id="email{{ location.id }}" name="email" value="{{ location.email }}">
+                                                    </div>
+                                                </div>
+                                                <div class="row mb-3">
+                                                    <div class="col-md-12">
+                                                        <label for="address_line1{{ location.id }}" class="form-label">Address Line 1</label>
+                                                        <input type="text" class="form-control" id="address_line1{{ location.id }}" name="address_line1" value="{{ location.address_line1 }}" required>
+                                                    </div>
+                                                </div>
+                                                <div class="row mb-3">
+                                                    <div class="col-md-12">
+                                                        <label for="address_line2{{ location.id }}" class="form-label">Address Line 2</label>
+                                                        <input type="text" class="form-control" id="address_line2{{ location.id }}" name="address_line2" value="{{ location.address_line2 }}">
+                                                    </div>
+                                                </div>
+                                                <div class="row mb-3">
+                                                    <div class="col-md-6">
+                                                        <label for="city{{ location.id }}" class="form-label">City</label>
+                                                        <input type="text" class="form-control" id="city{{ location.id }}" name="city" value="{{ location.city }}" required>
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <label for="state_province{{ location.id }}" class="form-label">State/Province</label>
+                                                        <input type="text" class="form-control" id="state_province{{ location.id }}" name="state_province" value="{{ location.state_province }}" required>
+                                                    </div>
+                                                </div>
+                                                <div class="row mb-3">
+                                                    <div class="col-md-6">
+                                                        <label for="postal_code{{ location.id }}" class="form-label">Postal Code</label>
+                                                        <input type="text" class="form-control" id="postal_code{{ location.id }}" name="postal_code" value="{{ location.postal_code }}" required>
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <label for="country{{ location.id }}" class="form-label">Country</label>
+                                                        <input type="text" class="form-control" id="country{{ location.id }}" name="country" value="{{ location.country }}" required>
+                                                    </div>
+                                                </div>
+                                                <div class="row mb-3">
+                                                    <div class="col-md-12">
+                                                        <label for="business_hours{{ location.id }}" class="form-label">Business Hours</label>
+                                                        <input type="text" class="form-control" id="business_hours{{ location.id }}" name="business_hours" value="{{ location.business_hours }}" placeholder="e.g., Mon-Fri: 9AM-5PM, Sat: 10AM-3PM">
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-md-12">
+                                                        <label for="notes{{ location.id }}" class="form-label">Notes</label>
+                                                        <textarea class="form-control" id="notes{{ location.id }}" name="notes" rows="3">{{ location.notes }}</textarea>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                <button type="submit" class="btn btn-primary">Save Changes</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Deactivate Location Modal -->
+                            <div class="modal fade" id="deactivateLocationModal{{ location.id }}" tabindex="-1" aria-labelledby="deactivateLocationModalLabel{{ location.id }}" aria-hidden="true">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title" id="deactivateLocationModalLabel{{ location.id }}">Deactivate Location</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <p>Are you sure you want to deactivate <strong>{{ location.name }}</strong>?</p>
+                                            <p class="text-danger">This location will no longer be available for inventory management and sales.</p>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                            <a href="{% url 'merchant:deactivate_location' location.id %}" class="btn btn-danger">Deactivate</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center py-4">
+                                    <div class="empty-state">
+                                        <i class="fas fa-map-marker-alt fa-3x text-muted mb-3"></i>
+                                        <h5>No Locations Added</h5>
+                                        <p class="text-muted">Add your first business location to get started.</p>
+                                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addLocationModal">
+                                            <i class="fas fa-plus me-2"></i> Add New Location
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card merchant-card mb-4">
+            <div class="card-header bg-white">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-map text-primary me-2"></i> Locations Overview
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="location-stats">
+                    <div class="stat-item d-flex justify-content-between align-items-center mb-3">
+                        <div class="stat-label">Total Locations</div>
+                        <div class="stat-value">{{ locations_count }}</div>
+                    </div>
+                    <div class="stat-item d-flex justify-content-between align-items-center mb-3">
+                        <div class="stat-label">Active Locations</div>
+                        <div class="stat-value">{{ active_locations_count }}</div>
+                    </div>
+                    <div class="stat-item d-flex justify-content-between align-items-center mb-3">
+                        <div class="stat-label">Inactive Locations</div>
+                        <div class="stat-value">{{ inactive_locations_count }}</div>
+                    </div>
+                </div>
+
+                <hr>
+
+                <div class="location-types-chart">
+                    <h6 class="mb-3">Location Types</h6>
+                    <canvas id="locationTypesChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="card merchant-card">
+            <div class="card-header bg-white">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-info-circle text-primary me-2"></i> Quick Help
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="quick-help-item mb-3">
+                    <h6><i class="fas fa-question-circle text-primary me-2"></i> Why add multiple locations?</h6>
+                    <p class="text-muted small">Multiple locations allow you to track inventory, staff, and sales separately for each of your business locations.</p>
+                </div>
+                <div class="quick-help-item mb-3">
+                    <h6><i class="fas fa-lightbulb text-warning me-2"></i> Best Practices</h6>
+                    <ul class="text-muted small">
+                        <li>Use clear, distinct names for each location</li>
+                        <li>Keep address information accurate and up-to-date</li>
+                        <li>Assign staff members to specific locations</li>
+                    </ul>
+                </div>
+                <div class="quick-help-item">
+                    <h6><i class="fas fa-exclamation-triangle text-danger me-2"></i> Deactivating Locations</h6>
+                    <p class="text-muted small">When you deactivate a location, it remains in your account but is no longer available for inventory management or sales. You can reactivate it at any time.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Location Modal -->
+<div class="modal fade" id="addLocationModal" tabindex="-1" aria-labelledby="addLocationModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addLocationModalLabel">Add New Location</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="post" action="{% url 'merchant:add_location' %}" class="needs-validation" novalidate>
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="name" class="form-label">Location Name</label>
+                            <input type="text" class="form-control" id="name" name="name" required>
+                            <div class="invalid-feedback">Please provide a location name.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="location_type" class="form-label">Location Type</label>
+                            <select class="form-select" id="location_type" name="location_type" required>
+                                <option value="" selected disabled>Select location type</option>
+                                <option value="retail">Retail Store</option>
+                                <option value="warehouse">Warehouse</option>
+                                <option value="office">Office</option>
+                                <option value="distribution">Distribution Center</option>
+                            </select>
+                            <div class="invalid-feedback">Please select a location type.</div>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="phone" class="form-label">Phone Number</label>
+                            <input type="tel" class="form-control" id="phone" name="phone">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="email" name="email">
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-12">
+                            <label for="address_line1" class="form-label">Address Line 1</label>
+                            <input type="text" class="form-control" id="address_line1" name="address_line1" required>
+                            <div class="invalid-feedback">Please provide an address.</div>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-12">
+                            <label for="address_line2" class="form-label">Address Line 2</label>
+                            <input type="text" class="form-control" id="address_line2" name="address_line2">
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="city" class="form-label">City</label>
+                            <input type="text" class="form-control" id="city" name="city" required>
+                            <div class="invalid-feedback">Please provide a city.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="state_province" class="form-label">State/Province</label>
+                            <input type="text" class="form-control" id="state_province" name="state_province" required>
+                            <div class="invalid-feedback">Please provide a state or province.</div>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="postal_code" class="form-label">Postal Code</label>
+                            <input type="text" class="form-control" id="postal_code" name="postal_code" required>
+                            <div class="invalid-feedback">Please provide a postal code.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="country" class="form-label">Country</label>
+                            <input type="text" class="form-control" id="country" name="country" required>
+                            <div class="invalid-feedback">Please provide a country.</div>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-12">
+                            <label for="business_hours" class="form-label">Business Hours</label>
+                            <input type="text" class="form-control" id="business_hours" name="business_hours" placeholder="e.g., Mon-Fri: 9AM-5PM, Sat: 10AM-3PM">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <label for="notes" class="form-label">Notes</label>
+                            <textarea class="form-control" id="notes" name="notes" rows="3"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Location</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block merchant_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Form validation
+        (function() {
+            'use strict';
+            
+            // Fetch all forms we want to apply validation styles to
+            var forms = document.querySelectorAll('.needs-validation');
+            
+            // Loop over them and prevent submission
+            Array.prototype.slice.call(forms).forEach(function(form) {
+                form.addEventListener('submit', function(event) {
+                    if (!form.checkValidity()) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                    }
+                    
+                    form.classList.add('was-validated');
+                }, false);
+            });
+        })();
+        
+        // Location types chart
+        const locationTypesCtx = document.getElementById('locationTypesChart');
+        if (locationTypesCtx) {
+            const locationTypesChart = new Chart(locationTypesCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: [
+                        {% for type, count in location_types.items %}
+                        '{{ type|title }}',
+                        {% endfor %}
+                    ],
+                    datasets: [{
+                        data: [
+                            {% for type, count in location_types.items %}
+                            {{ count }},
+                            {% endfor %}
+                        ],
+                        backgroundColor: [
+                            'rgba(13, 110, 253, 0.8)',
+                            'rgba(25, 135, 84, 0.8)',
+                            'rgba(255, 193, 7, 0.8)',
+                            'rgba(220, 53, 69, 0.8)'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                boxWidth: 12
+                            }
+                        }
+                    },
+                    cutout: '70%'
+                }
+            });
+        }
+    });
+</script>
+<style>
+    .location-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .empty-state {
+        padding: 2rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .stat-item {
+        background-color: #f8f9fa;
+        padding: 10px 15px;
+        border-radius: 8px;
+    }
+    
+    .stat-value {
+        font-weight: bold;
+        font-size: 1.2rem;
+    }
+</style>
+{% endblock %}

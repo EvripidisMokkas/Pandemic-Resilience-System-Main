@@ -1,0 +1,341 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'public:home' %}">Home</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'public:vaccination_management' %}">Vaccination Management</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Verify Certificate</li>
+                </ol>
+            </nav>
+            <h2 class="text-primary"><i class="fas fa-check-circle me-2"></i>Verify Vaccination Certificate</h2>
+            <p class="text-muted">Verify the authenticity of a vaccination certificate using its certificate number.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-7">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Certificate Verification</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" id="verification-form">
+                        {% csrf_token %}
+                        
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {% for error in form.non_field_errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        
+                        <div class="mb-4">
+                            <div class="form-check form-check-inline mb-3">
+                                <input class="form-check-input" type="radio" name="verification_method" id="method_manual" value="manual" 
+                                       {% if not form.verification_method.value or form.verification_method.value == 'manual' %}checked{% endif %}>
+                                <label class="form-check-label" for="method_manual">
+                                    <i class="fas fa-keyboard me-1"></i> Manual Entry
+                                </label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="verification_method" id="method_qr" value="qr_code"
+                                       {% if form.verification_method.value == 'qr_code' %}checked{% endif %}>
+                                <label class="form-check-label" for="method_qr">
+                                    <i class="fas fa-qrcode me-1"></i> QR Code Scan
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div id="manual-entry" class="verification-method {% if form.verification_method.value == 'qr_code' %}d-none{% endif %}">
+                            <div class="mb-3">
+                                <label for="{{ form.certificate_number.id_for_label }}" class="form-label">Certificate Number</label>
+                                {{ form.certificate_number }}
+                                {% if form.certificate_number.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.certificate_number.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                <div class="form-text">Enter the certificate number from the vaccination certificate.</div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="{{ form.name.id_for_label }}" class="form-label">Name on Certificate (Optional)</label>
+                                {{ form.name }}
+                                {% if form.name.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.name.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                <div class="form-text">For additional verification, enter the name as it appears on the certificate.</div>
+                            </div>
+                        </div>
+                        
+                        <div id="qr-scan" class="verification-method text-center {% if not form.verification_method.value or form.verification_method.value == 'manual' %}d-none{% endif %}">
+                            <div class="mb-3">
+                                <div class="alert alert-info">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    Point your device's camera at the QR code on the vaccination certificate to scan it.
+                                </div>
+                                <div id="qr-reader" class="border rounded p-3 mb-3" style="width: 100%; max-width: 500px; margin: 0 auto;"></div>
+                                <div id="qr-result" class="d-none alert alert-success">
+                                    <i class="fas fa-check-circle me-2"></i>
+                                    QR code detected! Verifying certificate...
+                                </div>
+                                <input type="hidden" id="qr-data" name="qr_data">
+                            </div>
+                        </div>
+                        
+                        <div class="text-center mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-search me-2"></i>Verify Certificate
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            {% if verification_result %}
+                <div class="card shadow-sm mt-4">
+                    <div class="card-header {% if verification_result.is_valid %}bg-success text-white{% else %}bg-danger text-white{% endif %}">
+                        <h5 class="mb-0">
+                            {% if verification_result.is_valid %}
+                                <i class="fas fa-check-circle me-2"></i>Certificate is Valid
+                            {% else %}
+                                <i class="fas fa-times-circle me-2"></i>Certificate is Invalid
+                            {% endif %}
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert {% if verification_result.is_valid %}alert-success{% else %}alert-danger{% endif %}">
+                            {{ verification_result.reason }}
+                        </div>
+                        
+                        {% if verification_result.is_valid and verification_result.certificate %}
+                            <div class="border rounded p-3 mb-3">
+                                <h5 class="mb-3">Certificate Details</h5>
+                                <div class="row mb-2">
+                                    <div class="col-md-4"><strong>Certificate Number:</strong></div>
+                                    <div class="col-md-8">{{ verification_result.certificate.certificate_number }}</div>
+                                </div>
+                                <div class="row mb-2">
+                                    <div class="col-md-4"><strong>Name:</strong></div>
+                                    <div class="col-md-8">
+                                        {{ verification_result.certificate.vaccination_record.family_member.first_name }} 
+                                        {{ verification_result.certificate.vaccination_record.family_member.last_name }}
+                                    </div>
+                                </div>
+                                <div class="row mb-2">
+                                    <div class="col-md-4"><strong>Vaccine:</strong></div>
+                                    <div class="col-md-8">{{ verification_result.certificate.vaccination_record.vaccine_name }}</div>
+                                </div>
+                                <div class="row mb-2">
+                                    <div class="col-md-4"><strong>Dose:</strong></div>
+                                    <div class="col-md-8">{{ verification_result.certificate.vaccination_record.dose_number }}</div>
+                                </div>
+                                <div class="row mb-2">
+                                    <div class="col-md-4"><strong>Date Administered:</strong></div>
+                                    <div class="col-md-8">{{ verification_result.certificate.vaccination_record.date_administered }}</div>
+                                </div>
+                                <div class="row mb-2">
+                                    <div class="col-md-4"><strong>Issue Date:</strong></div>
+                                    <div class="col-md-8">{{ verification_result.certificate.issue_date|date:"F j, Y" }}</div>
+                                </div>
+                                <div class="row mb-2">
+                                    <div class="col-md-4"><strong>Expiry Date:</strong></div>
+                                    <div class="col-md-8">{{ verification_result.certificate.expiry_date|date:"F j, Y" }}</div>
+                                </div>
+                                <div class="text-center mt-3">
+                                    <a href="{% url 'public:certificate_detail' verification_result.certificate.certificate_number %}" class="btn btn-outline-primary">
+                                        <i class="fas fa-eye me-2"></i>View Full Certificate
+                                    </a>
+                                </div>
+                            </div>
+                        {% endif %}
+                        
+                        {% if verification_result.verification %}
+                            <div class="text-muted small">
+                                <p>Verification ID: {{ verification_result.verification.id }}</p>
+                                <p>Verification timestamp: {{ verification_result.verification.verification_date }}</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+        
+        <div class="col-md-5">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Verification Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <h6><i class="fas fa-info-circle me-2"></i>What is Certificate Verification?</h6>
+                        <p>Certificate verification helps confirm that a vaccination certificate is genuine, valid, and has been issued by an authorized source. This helps prevent fraud and ensures the integrity of vaccination records.</p>
+                    </div>
+                    
+                    <div class="alert alert-success">
+                        <h6><i class="fas fa-check-circle me-2"></i>How to Verify a Certificate</h6>
+                        <ol class="mb-0">
+                            <li>Enter the certificate number exactly as shown on the certificate</li>
+                            <li>Optionally enter the name on the certificate for additional verification</li>
+                            <li>Alternatively, scan the QR code from the certificate using your device's camera</li>
+                            <li>Click "Verify Certificate" to check its authenticity</li>
+                        </ol>
+                    </div>
+                    
+                    <div class="alert alert-warning">
+                        <h6><i class="fas fa-exclamation-triangle me-2"></i>Certificate Statuses</h6>
+                        <ul class="mb-0">
+                            <li><strong>Valid:</strong> The certificate is authentic and current</li>
+                            <li><strong>Expired:</strong> The certificate was valid but has passed its expiration date</li>
+                            <li><strong>Revoked:</strong> The certificate has been invalidated by an authority</li>
+                            <li><strong>Invalid:</strong> The certificate details do not match our records or the certificate was not found</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Need Help?</h5>
+                </div>
+                <div class="card-body">
+                    <p>If you're having trouble verifying a certificate, try these tips:</p>
+                    <ul>
+                        <li>Check for typos in the certificate number</li>
+                        <li>Ensure the name matches exactly as it appears on the certificate</li>
+                        <li>Make sure the certificate hasn't expired</li>
+                        <li>Try scanning the QR code instead of manual entry</li>
+                    </ul>
+                    <p>For further assistance, please contact support.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/html5-qrcode@2.2.1/html5-qrcode.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Apply Bootstrap classes to form fields
+        const formControls = document.querySelectorAll('input[type="text"], select, textarea');
+        formControls.forEach(function(control) {
+            control.classList.add('form-control');
+        });
+        
+        // Toggle between manual entry and QR code scanning
+        const radioButtons = document.querySelectorAll('input[name="verification_method"]');
+        const manualEntry = document.getElementById('manual-entry');
+        const qrScan = document.getElementById('qr-scan');
+        
+        radioButtons.forEach(function(radio) {
+            radio.addEventListener('change', function() {
+                if (this.value === 'manual') {
+                    manualEntry.classList.remove('d-none');
+                    qrScan.classList.add('d-none');
+                    stopScanner();
+                } else {
+                    manualEntry.classList.add('d-none');
+                    qrScan.classList.remove('d-none');
+                    startScanner();
+                }
+            });
+        });
+        
+        // Initialize QR code scanner
+        let html5QrCode;
+        
+        function startScanner() {
+            if (document.getElementById('method_qr').checked) {
+                html5QrCode = new Html5Qrcode("qr-reader");
+                
+                const qrConfig = { fps: 10, qrbox: { width: 250, height: 250 } };
+                
+                html5QrCode.start(
+                    { facingMode: "environment" }, 
+                    qrConfig,
+                    onScanSuccess,
+                    onScanFailure
+                ).catch(function(err) {
+                    console.error("Error starting QR scanner:", err);
+                });
+            }
+        }
+        
+        function stopScanner() {
+            if (html5QrCode && html5QrCode.isScanning) {
+                html5QrCode.stop().catch(function(err) {
+                    console.error("Error stopping QR scanner:", err);
+                });
+            }
+        }
+        
+        function onScanSuccess(decodedText, decodedResult) {
+            // Stop scanning once we get a result
+            stopScanner();
+            
+            // Show success message
+            document.getElementById('qr-result').classList.remove('d-none');
+            
+            // Set the QR data in the hidden field
+            document.getElementById('qr-data').value = decodedText;
+            
+            // Try to parse the QR data (assuming it's JSON)
+            try {
+                const qrData = JSON.parse(decodedText);
+                
+                // If we have a certificate number, fill it in the form
+                if (qrData.certificate_number) {
+                    document.getElementById('id_certificate_number').value = qrData.certificate_number;
+                }
+                
+                // If we have a patient name, fill it in the form
+                if (qrData.patient_name) {
+                    document.getElementById('id_name').value = qrData.patient_name;
+                }
+                
+                // Auto-submit the form after a short delay
+                setTimeout(function() {
+                    document.getElementById('verification-form').submit();
+                }, 1000);
+                
+            } catch (e) {
+                console.error("Error parsing QR data:", e);
+                
+                // Just use the raw text as the certificate number
+                document.getElementById('id_certificate_number').value = decodedText;
+            }
+        }
+        
+        function onScanFailure(error) {
+            // Handle scan failure silently (no need to show errors to user)
+            console.warn("QR scan error:", error);
+        }
+        
+        // Start the scanner if QR method is selected initially
+        if (document.getElementById('method_qr').checked) {
+            startScanner();
+        }
+        
+        // Clean up on page unload
+        window.addEventListener('beforeunload', function() {
+            stopScanner();
+        });
+    });
+</script>
+{% endblock %}

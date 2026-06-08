@@ -1,0 +1,172 @@
+{% extends 'base.html' %}
+
+{% block title %}My Vaccination Records{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h1 class="display-4 mb-3">
+                <i class="fas fa-clipboard-list text-primary me-2"></i>My Vaccination Records
+            </h1>
+            <p class="lead">View and manage your vaccination records in the Pandemic Resilience System.</p>
+        </div>
+    </div>
+    
+    <!-- Actions -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="{% url 'vaccination:add_vaccination_record' %}" class="btn btn-primary">
+                            <i class="fas fa-plus-circle me-2"></i>Add New Record
+                        </a>
+                        <a href="{% url 'vaccination:generate_certificate' %}" class="btn btn-success">
+                            <i class="fas fa-certificate me-2"></i>Generate Certificate
+                        </a>
+                        <a href="{% url 'vaccination:my_certificates' %}" class="btn btn-info">
+                            <i class="fas fa-id-card me-2"></i>My Certificates
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Record Stats -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card bg-primary text-white shadow-sm">
+                <div class="card-body text-center">
+                    <h2 class="display-4">{{ records.count }}</h2>
+                    <p class="lead mb-0">Total Records</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-success text-white shadow-sm">
+                <div class="card-body text-center">
+                    <h2 class="display-4">{{ records|dictsortbykey:"is_verified"|dictsortbykey:"True"|length }}</h2>
+                    <p class="lead mb-0">Verified Records</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-warning text-dark shadow-sm">
+                <div class="card-body text-center">
+                    <h2 class="display-4">{{ records|dictsortbykey:"is_verified"|dictsortbykey:"False"|length }}</h2>
+                    <p class="lead mb-0">Pending Verification</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Records List -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="fas fa-list me-2"></i>My Records</h5>
+                </div>
+                <div class="card-body">
+                    {% if records %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Vaccine</th>
+                                    <th>Dose</th>
+                                    <th>Date</th>
+                                    <th>Provider</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for record in records %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ record.vaccine.name }}</strong><br>
+                                        <small class="text-muted">{{ record.vaccine.manufacturer }}</small>
+                                    </td>
+                                    <td>{{ record.dose_number }} of {{ record.vaccine.required_doses }}</td>
+                                    <td>{{ record.date_administered }}</td>
+                                    <td>{{ record.provider|default:"Not specified" }}</td>
+                                    <td>
+                                        {% if record.is_verified %}
+                                        <span class="badge bg-success">
+                                            <i class="fas fa-check-circle me-1"></i>Verified
+                                        </span>
+                                        <small class="d-block text-muted mt-1">
+                                            by {{ record.verified_by.full_name }}
+                                        </small>
+                                        {% else %}
+                                        <span class="badge bg-warning text-dark">
+                                            <i class="fas fa-exclamation-circle me-1"></i>Unverified
+                                        </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <a href="{% url 'vaccination:edit_vaccination_record' record.id %}" class="btn btn-sm btn-outline-primary" title="Edit">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            
+                                            {% if not record.is_verified %}
+                                            <a href="{% url 'vaccination:request_verification' record.id %}" class="btn btn-sm btn-outline-success" title="Request Verification">
+                                                <i class="fas fa-check-circle"></i> Verify
+                                            </a>
+                                            {% endif %}
+                                            
+                                            {% if record.is_verified %}
+                                            <a href="{% url 'vaccination:generate_certificate' %}?records={{ record.id }}" class="btn btn-sm btn-outline-info" title="Generate Certificate">
+                                                <i class="fas fa-certificate"></i>
+                                            </a>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i> You don't have any vaccination records yet. 
+                        <a href="{% url 'vaccination:add_vaccination_record' %}" class="alert-link">Add your first record</a>.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Information -->
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>About Vaccination Records</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <h6><i class="fas fa-check-circle text-success me-2"></i>Verification</h6>
+                            <p>Records must be verified by government officials to be used for official certificates. You can request verification for any unverified record.</p>
+                        </div>
+                        <div class="col-md-4">
+                            <h6><i class="fas fa-certificate me-2"></i>Certificates</h6>
+                            <p>Generate official vaccination certificates from your verified records. These can be used for travel, employment, or other requirements.</p>
+                        </div>
+                        <div class="col-md-4">
+                            <h6><i class="fas fa-shield-alt me-2"></i>Privacy</h6>
+                            <p>Your vaccination records are private and secure. Only you and authorized government officials can access your complete records.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

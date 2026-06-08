@@ -1,0 +1,489 @@
+{% extends 'merchant/base_merchant.html' %}
+{% load static %}
+
+{% block merchant_title %}Business Profile{% endblock %}
+
+{% block page_title %}Business Profile{% endblock %}
+{% block page_subtitle %}View and manage your business information.{% endblock %}
+
+{% block merchant_content %}
+<div class="row">
+    <div class="col-lg-4 mb-4">
+        <div class="card merchant-card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-building me-2"></i> Business Profile
+                </h5>
+            </div>
+            <div class="card-body text-center">
+                <div class="merchant-profile-img-container mb-4">
+                    {% if profile.logo %}
+                        <img src="{{ profile.logo.url }}" alt="{{ profile.business_name }}" class="img-fluid merchant-profile-img">
+                    {% else %}
+                        <div class="merchant-profile-placeholder">
+                            <i class="fas fa-store fa-4x"></i>
+                        </div>
+                    {% endif %}
+                </div>
+                <h4 class="merchant-profile-name">{{ profile.business_name }}</h4>
+                <p class="text-muted mb-2">{{ profile.business_type }}</p>
+                <p class="mb-3">
+                    <span class="badge bg-success me-2">
+                        <i class="fas fa-check-circle me-1"></i> Verified
+                    </span>
+                    {% if profile.is_essential %}
+                        <span class="badge bg-primary">
+                            <i class="fas fa-star me-1"></i> Essential Business
+                        </span>
+                    {% endif %}
+                </p>
+                <div class="merchant-profile-contact">
+                    <p class="mb-1">
+                        <i class="fas fa-envelope text-muted me-2"></i> {{ profile.contact_email }}
+                    </p>
+                    <p class="mb-1">
+                        <i class="fas fa-phone text-muted me-2"></i> {{ profile.contact_phone }}
+                    </p>
+                    <p>
+                        <i class="fas fa-map-marker-alt text-muted me-2"></i> {{ profile.city }}, {{ profile.state_province }}
+                    </p>
+                </div>
+                <div class="d-grid gap-2 mt-3">
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#uploadLogoModal">
+                        <i class="fas fa-upload me-2"></i> Upload Logo
+                    </button>
+                </div>
+            </div>
+            <div class="card-footer bg-white">
+                <div class="row text-center">
+                    <div class="col-4">
+                        <div class="merchant-profile-stat">
+                            <h5 class="mb-1">{{ locations_count }}</h5>
+                            <span class="text-muted small">Locations</span>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="merchant-profile-stat">
+                            <h5 class="mb-1">{{ staff_count }}</h5>
+                            <span class="text-muted small">Staff</span>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="merchant-profile-stat">
+                            <h5 class="mb-1">{{ critical_items_count }}</h5>
+                            <span class="text-muted small">Critical Items</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card merchant-card mt-4">
+            <div class="card-header bg-white">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-file-alt text-primary me-2"></i> Compliance Status
+                </h5>
+            </div>
+            <div class="card-body p-0">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Business License
+                        <span class="badge bg-success"><i class="fas fa-check"></i></span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Tax Documents
+                        <span class="badge bg-success"><i class="fas fa-check"></i></span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Verification Documents
+                        <span class="badge bg-success"><i class="fas fa-check"></i></span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Inventory Reporting
+                        <span class="badge bg-success"><i class="fas fa-check"></i></span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Staff Training
+                        <span class="badge bg-warning"><i class="fas fa-exclamation-triangle"></i></span>
+                    </li>
+                </ul>
+            </div>
+            <div class="card-footer bg-white text-center">
+                <a href="{% url 'merchant:documents' %}" class="btn btn-sm btn-outline-primary">
+                    <i class="fas fa-file-upload me-2"></i> Manage Documents
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8 mb-4">
+        <div class="card merchant-card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-edit text-primary me-2"></i> Edit Business Information
+                </h5>
+                <a href="#" class="btn btn-sm btn-outline-primary" id="toggleEditBtn">
+                    <i class="fas fa-lock me-2"></i> <span id="editButtonText">Enable Editing</span>
+                </a>
+            </div>
+            <div class="card-body">
+                <form method="post" id="profileForm" class="needs-validation" novalidate>
+                    {% csrf_token %}
+                    
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h5 class="text-primary"><i class="fas fa-building me-2"></i> Business Information</h5>
+                            <hr>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.business_name.id_for_label }}" class="form-label">Business Name</label>
+                            {{ form.business_name }}
+                            {% if form.business_name.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.business_name.errors }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.business_type.id_for_label }}" class="form-label">Business Type</label>
+                            {{ form.business_type }}
+                            {% if form.business_type.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.business_type.errors }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.business_registration_number.id_for_label }}" class="form-label">Business Registration Number</label>
+                            {{ form.business_registration_number }}
+                            {% if form.business_registration_number.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.business_registration_number.errors }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.tax_id.id_for_label }}" class="form-label">Tax ID</label>
+                            {{ form.tax_id }}
+                            {% if form.tax_id.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.tax_id.errors }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-12 mb-3">
+                            <label for="{{ form.description.id_for_label }}" class="form-label">Business Description</label>
+                            {{ form.description }}
+                            <small class="form-text text-muted">Briefly describe your business and the products/services you offer.</small>
+                            {% if form.description.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.description.errors }}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h5 class="text-primary"><i class="fas fa-phone me-2"></i> Contact Information</h5>
+                            <hr>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.contact_phone.id_for_label }}" class="form-label">Contact Phone</label>
+                            {{ form.contact_phone }}
+                            {% if form.contact_phone.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.contact_phone.errors }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.contact_email.id_for_label }}" class="form-label">Contact Email</label>
+                            {{ form.contact_email }}
+                            {% if form.contact_email.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.contact_email.errors }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.website.id_for_label }}" class="form-label">Website</label>
+                            {{ form.website }}
+                            {% if form.website.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.website.errors }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.social_media.id_for_label }}" class="form-label">Social Media</label>
+                            {{ form.social_media }}
+                            <small class="form-text text-muted">Enter your main social media handle (e.g., @yourbusiness)</small>
+                            {% if form.social_media.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.social_media.errors }}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h5 class="text-primary"><i class="fas fa-map-marker-alt me-2"></i> Business Address</h5>
+                            <hr>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.address_line1.id_for_label }}" class="form-label">Address Line 1</label>
+                            {{ form.address_line1 }}
+                            {% if form.address_line1.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.address_line1.errors }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.address_line2.id_for_label }}" class="form-label">Address Line 2</label>
+                            {{ form.address_line2 }}
+                            {% if form.address_line2.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.address_line2.errors }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-4 mb-3">
+                            <label for="{{ form.city.id_for_label }}" class="form-label">City</label>
+                            {{ form.city }}
+                            {% if form.city.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.city.errors }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-4 mb-3">
+                            <label for="{{ form.state_province.id_for_label }}" class="form-label">State/Province</label>
+                            {{ form.state_province }}
+                            {% if form.state_province.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.state_province.errors }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-4 mb-3">
+                            <label for="{{ form.postal_code.id_for_label }}" class="form-label">Postal Code</label>
+                            {{ form.postal_code }}
+                            {% if form.postal_code.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.postal_code.errors }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-12 mb-3">
+                            <label for="{{ form.country.id_for_label }}" class="form-label">Country</label>
+                            {{ form.country }}
+                            {% if form.country.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.country.errors }}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h5 class="text-primary"><i class="fas fa-cog me-2"></i> Business Settings</h5>
+                            <hr>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.business_hours.id_for_label }}" class="form-label">Business Hours</label>
+                            {{ form.business_hours }}
+                            <small class="form-text text-muted">E.g., Mon-Fri: 9AM-5PM, Sat: 10AM-3PM</small>
+                            {% if form.business_hours.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.business_hours.errors }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label d-block">Business Type</label>
+                            <div class="form-check form-check-inline">
+                                {{ form.is_essential }}
+                                <label class="form-check-label" for="{{ form.is_essential.id_for_label }}">
+                                    Essential Business
+                                </label>
+                            </div>
+                            <small class="form-text text-muted d-block">This determines your status during supply chain restrictions.</small>
+                            {% if form.is_essential.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.is_essential.errors }}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-12 text-end">
+                            <button type="button" class="btn btn-outline-secondary me-2" id="cancelBtn">
+                                <i class="fas fa-times me-2"></i> Cancel
+                            </button>
+                            <button type="submit" class="btn btn-primary merchant-action-btn" id="saveProfileBtn" disabled>
+                                <i class="fas fa-save me-2"></i> Save Changes
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Upload Logo Modal -->
+<div class="modal fade" id="uploadLogoModal" tabindex="-1" aria-labelledby="uploadLogoModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="uploadLogoModalLabel">Upload Business Logo</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="post" action="{% url 'merchant:upload_logo' %}" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="logoFile" class="form-label">Select Logo Image</label>
+                        <input class="form-control" type="file" id="logoFile" name="logo" accept="image/*">
+                        <small class="form-text text-muted">Recommended size: 400x400 pixels. Max file size: 2MB.</small>
+                    </div>
+                    <div class="logo-preview-container text-center mt-3" style="display: none;">
+                        <h6>Preview</h6>
+                        <img id="logoPreview" src="#" alt="Logo Preview" class="img-fluid img-thumbnail" style="max-height: 200px;">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Upload Logo</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block merchant_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Handle form field toggle
+        const toggleEditBtn = document.getElementById('toggleEditBtn');
+        const editButtonText = document.getElementById('editButtonText');
+        const saveProfileBtn = document.getElementById('saveProfileBtn');
+        const cancelBtn = document.getElementById('cancelBtn');
+        const formElements = document.querySelectorAll('#profileForm input, #profileForm textarea, #profileForm select');
+        
+        // Disable all form fields initially
+        formElements.forEach(element => {
+            element.disabled = true;
+        });
+        
+        // Toggle form fields on button click
+        toggleEditBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            const isDisabled = formElements[0].disabled;
+            
+            formElements.forEach(element => {
+                element.disabled = !isDisabled;
+            });
+            
+            if (isDisabled) {
+                editButtonText.textContent = 'Disable Editing';
+                toggleEditBtn.querySelector('i').classList.replace('fa-lock', 'fa-lock-open');
+                saveProfileBtn.disabled = false;
+            } else {
+                editButtonText.textContent = 'Enable Editing';
+                toggleEditBtn.querySelector('i').classList.replace('fa-lock-open', 'fa-lock');
+                saveProfileBtn.disabled = true;
+            }
+        });
+        
+        // Cancel button handler
+        cancelBtn.addEventListener('click', function() {
+            location.reload();
+        });
+        
+        // Logo preview
+        const logoFile = document.getElementById('logoFile');
+        const logoPreview = document.getElementById('logoPreview');
+        const logoPreviewContainer = document.querySelector('.logo-preview-container');
+        
+        logoFile.addEventListener('change', function() {
+            const file = this.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    logoPreview.src = e.target.result;
+                    logoPreviewContainer.style.display = 'block';
+                }
+                reader.readAsDataURL(file);
+            } else {
+                logoPreviewContainer.style.display = 'none';
+            }
+        });
+    });
+</script>
+<style>
+    .merchant-profile-img-container {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        overflow: hidden;
+        margin: 0 auto;
+        border: 5px solid #f8f9fa;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+    
+    .merchant-profile-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .merchant-profile-placeholder {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #e9ecef;
+        color: #6c757d;
+    }
+    
+    .merchant-profile-name {
+        margin-top: 1rem;
+        font-weight: 600;
+    }
+    
+    .merchant-profile-stat {
+        padding: 0.5rem 0;
+        border-right: 1px solid #e9ecef;
+    }
+    
+    .merchant-profile-stat:last-child {
+        border-right: none;
+    }
+</style>
+{% endblock %}

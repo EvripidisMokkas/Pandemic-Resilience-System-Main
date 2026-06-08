@@ -1,0 +1,422 @@
+{% extends 'merchant/base_merchant.html' %}
+{% load static %}
+
+{% block merchant_title %}Merchant Dashboard{% endblock %}
+
+{% block page_title %}Merchant Dashboard{% endblock %}
+{% block page_subtitle %}Overview of your business operations and pandemic response metrics.{% endblock %}
+
+{% block merchant_content %}
+<div class="row mb-4">
+    <!-- Quick Stats Cards -->
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="merchant-stats-card p-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="stat-label">Inventory Items</div>
+                    <div class="stat-value">{{ total_inventory.total_items|default:"0" }}</div>
+                </div>
+                <div>
+                    <i class="fas fa-boxes fa-2x text-primary opacity-50"></i>
+                </div>
+            </div>
+            <div class="progress mt-3" style="height: 5px;">
+                <div class="progress-bar bg-primary" role="progressbar" style="width: 75%"></div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="merchant-stats-card p-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="stat-label">Total Quantity</div>
+                    <div class="stat-value">{{ total_inventory.total_quantity|default:"0" }}</div>
+                </div>
+                <div>
+                    <i class="fas fa-layer-group fa-2x text-success opacity-50"></i>
+                </div>
+            </div>
+            <div class="progress mt-3" style="height: 5px;">
+                <div class="progress-bar bg-success" role="progressbar" style="width: 85%"></div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="merchant-stats-card warning p-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="stat-label">Low Stock Items</div>
+                    <div class="stat-value">{{ total_inventory.low_stock_items|default:"0" }}</div>
+                </div>
+                <div>
+                    <i class="fas fa-exclamation-triangle fa-2x text-warning opacity-50"></i>
+                </div>
+            </div>
+            <div class="progress mt-3" style="height: 5px;">
+                <div class="progress-bar bg-warning" role="progressbar" style="width: 45%"></div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="merchant-stats-card success p-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="stat-label">Locations</div>
+                    <div class="stat-value">{{ locations_count|default:"0" }}</div>
+                </div>
+                <div>
+                    <i class="fas fa-map-marker-alt fa-2x text-info opacity-50"></i>
+                </div>
+            </div>
+            <div class="progress mt-3" style="height: 5px;">
+                <div class="progress-bar bg-info" role="progressbar" style="width: 100%"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <!-- Recent Sales Stats -->
+    <div class="col-lg-8 mb-4">
+        <div class="card h-100 merchant-card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-chart-line text-primary me-2"></i> Sales Overview (Last 30 Days)
+                </h5>
+                <div class="dropdown">
+                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" id="salesOverviewDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-ellipsis-v"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="salesOverviewDropdown">
+                        <li><a class="dropdown-item" href="#"><i class="fas fa-download me-2"></i> Export Data</a></li>
+                        <li><a class="dropdown-item" href="#"><i class="fas fa-print me-2"></i> Print Chart</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="#"><i class="fas fa-sync-alt me-2"></i> Refresh Data</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="chart-container" style="height: 300px;">
+                    <canvas id="salesOverviewChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Critical Items Stats -->
+    <div class="col-lg-4 mb-4">
+        <div class="card h-100 merchant-card">
+            <div class="card-header bg-white">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-exclamation-circle text-danger me-2"></i> Critical Items Status
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="chart-container" style="height: 180px;">
+                    <canvas id="criticalItemsChart"></canvas>
+                </div>
+                <div class="mt-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="text-muted">Overall Compliance</span>
+                        <span class="badge bg-success">92%</span>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar bg-success" role="progressbar" style="width: 92%" aria-valuenow="92" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                </div>
+                <div class="d-grid gap-2 mt-3">
+                    <a href="#" class="btn btn-outline-primary">
+                        <i class="fas fa-eye me-2"></i> View All Critical Items
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <!-- Recent Activity -->
+    <div class="col-lg-6 mb-4">
+        <div class="card h-100 merchant-card">
+            <div class="card-header bg-white">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-history text-primary me-2"></i> Recent Activity
+                </h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    <div class="list-group-item d-flex align-items-center border-0 border-bottom py-3">
+                        <div class="activity-icon bg-primary text-white me-3">
+                            <i class="fas fa-shopping-cart"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h6 class="mb-1">New Order #1234</h6>
+                            <p class="text-muted mb-0 small">Order contains 5 critical items</p>
+                        </div>
+                        <div class="text-muted small">
+                            2 hours ago
+                        </div>
+                    </div>
+                    <div class="list-group-item d-flex align-items-center border-0 border-bottom py-3">
+                        <div class="activity-icon bg-success text-white me-3">
+                            <i class="fas fa-box"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h6 class="mb-1">Inventory Updated</h6>
+                            <p class="text-muted mb-0 small">20 items restocked at Main Store</p>
+                        </div>
+                        <div class="text-muted small">
+                            5 hours ago
+                        </div>
+                    </div>
+                    <div class="list-group-item d-flex align-items-center border-0 border-bottom py-3">
+                        <div class="activity-icon bg-warning text-white me-3">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h6 class="mb-1">Low Stock Alert</h6>
+                            <p class="text-muted mb-0 small">3 critical items below threshold</p>
+                        </div>
+                        <div class="text-muted small">
+                            Yesterday
+                        </div>
+                    </div>
+                    <div class="list-group-item d-flex align-items-center border-0 border-bottom py-3">
+                        <div class="activity-icon bg-info text-white me-3">
+                            <i class="fas fa-user-check"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h6 class="mb-1">New Staff Added</h6>
+                            <p class="text-muted mb-0 small">Jane Doe added as Cashier</p>
+                        </div>
+                        <div class="text-muted small">
+                            2 days ago
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-white border-0 text-center">
+                    <a href="#" class="btn btn-sm btn-link text-primary">View All Activity</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Compliance Updates -->
+    <div class="col-lg-6 mb-4">
+        <div class="card h-100 merchant-card">
+            <div class="card-header bg-white">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-clipboard-check text-success me-2"></i> Compliance Updates
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <div class="d-flex">
+                        <div class="me-3">
+                            <i class="fas fa-info-circle fa-2x"></i>
+                        </div>
+                        <div>
+                            <h5 class="alert-heading">New Purchase Limit Policy</h5>
+                            <p class="mb-0">Updated purchase limits for critical items are now in effect. Please review the new guidelines.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="list-group mb-3">
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-1">Purchase Limit Compliance</h6>
+                            <p class="text-muted mb-0 small">Last checked: Today at 9:30 AM</p>
+                        </div>
+                        <span class="badge bg-success rounded-pill">Compliant</span>
+                    </div>
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-1">Critical Items Reporting</h6>
+                            <p class="text-muted mb-0 small">Last submitted: Yesterday at 5:00 PM</p>
+                        </div>
+                        <span class="badge bg-success rounded-pill">Compliant</span>
+                    </div>
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-1">Customer Verification</h6>
+                            <p class="text-muted mb-0 small">Last checked: Today at 10:15 AM</p>
+                        </div>
+                        <span class="badge bg-warning rounded-pill">Review Needed</span>
+                    </div>
+                </div>
+                
+                <div class="d-grid gap-2">
+                    <a href="#" class="btn btn-outline-success">
+                        <i class="fas fa-check-double me-2"></i> Run Compliance Check
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <!-- Quick Action Buttons -->
+    <div class="col-12">
+        <div class="card merchant-card">
+            <div class="card-header bg-white">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-bolt text-warning me-2"></i> Quick Actions
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 col-sm-6 mb-3">
+                        <div class="d-grid">
+                            <a href="#" class="btn btn-outline-primary p-3 merchant-action-btn">
+                                <i class="fas fa-tag fa-2x mb-2"></i><br>
+                                Process Sale
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6 mb-3">
+                        <div class="d-grid">
+                            <a href="#" class="btn btn-outline-success p-3 merchant-action-btn">
+                                <i class="fas fa-cubes fa-2x mb-2"></i><br>
+                                Update Inventory
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6 mb-3">
+                        <div class="d-grid">
+                            <a href="#" class="btn btn-outline-info p-3 merchant-action-btn">
+                                <i class="fas fa-chart-bar fa-2x mb-2"></i><br>
+                                View Reports
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6 mb-3">
+                        <div class="d-grid">
+                            <a href="#" class="btn btn-outline-danger p-3 merchant-action-btn">
+                                <i class="fas fa-exclamation-circle fa-2x mb-2"></i><br>
+                                Report Issue
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block merchant_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Sales Overview Chart
+    const salesCtx = document.getElementById('salesOverviewChart');
+    if (salesCtx) {
+        const salesChart = new Chart(salesCtx, {
+            type: 'line',
+            data: {
+                labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+                datasets: [
+                    {
+                        label: 'Critical Items',
+                        data: [65, 78, 52, 91],
+                        borderColor: 'rgba(220, 53, 69, 1)',
+                        backgroundColor: 'rgba(220, 53, 69, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    },
+                    {
+                        label: 'Regular Items',
+                        data: [28, 48, 40, 65],
+                        borderColor: 'rgba(13, 110, 253, 1)',
+                        backgroundColor: 'rgba(13, 110, 253, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Number of Items Sold'
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Time Period'
+                        }
+                    }
+                }
+            }
+        });
+    }
+    
+    // Critical Items Chart
+    const criticalCtx = document.getElementById('criticalItemsChart');
+    if (criticalCtx) {
+        const criticalChart = new Chart(criticalCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['In Stock', 'Low Stock', 'Out of Stock'],
+                datasets: [{
+                    data: [70, 20, 10],
+                    backgroundColor: [
+                        'rgba(25, 135, 84, 0.8)',
+                        'rgba(255, 193, 7, 0.8)',
+                        'rgba(220, 53, 69, 0.8)'
+                    ],
+                    borderColor: 'white',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                    }
+                },
+                cutout: '60%'
+            }
+        });
+    }
+    
+    // Activity Icons Styling
+    const activityIcons = document.querySelectorAll('.activity-icon');
+    activityIcons.forEach(icon => {
+        icon.style.width = '40px';
+        icon.style.height = '40px';
+        icon.style.borderRadius = '50%';
+        icon.style.display = 'flex';
+        icon.style.alignItems = 'center';
+        icon.style.justifyContent = 'center';
+    });
+});
+</script>
+<style>
+    .activity-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+</style>
+{% endblock %}

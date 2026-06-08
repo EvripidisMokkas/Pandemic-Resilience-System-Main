@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+
+{% block title %}Purchase Limits Management{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h1 class="display-4 mb-3">
+                <i class="fas fa-ban text-primary me-2"></i>Purchase Limits Management
+            </h1>
+            <p class="lead">Manage purchase limitations for critical items during pandemic response.</p>
+        </div>
+    </div>
+    
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-ban me-2"></i>Active Purchase Limits</h5>
+                    <a href="{% url 'supply_chain:add_purchase_limit' %}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-plus"></i> Add Limit
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if limits %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th>Category</th>
+                                    <th>Quantity Limit</th>
+                                    <th>Period</th>
+                                    <th>DOB Schedule</th>
+                                    <th>Active Period</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for limit in limits %}
+                                <tr>
+                                    <td>{{ limit.item.name }}</td>
+                                    <td>
+                                        <span class="badge 
+                                            {% if limit.item.category.priority_level <= 3 %}bg-success
+                                            {% elif limit.item.category.priority_level <= 6 %}bg-warning
+                                            {% else %}bg-danger{% endif %}">
+                                            {{ limit.item.category.name }}
+                                        </span>
+                                    </td>
+                                    <td>{{ limit.quantity_limit }} {{ limit.item.unit_of_measure }}(s)</td>
+                                    <td>{{ limit.get_period_display }}</td>
+                                    <td>
+                                        {% if limit.dob_schedule_type != 'none' %}
+                                        <span class="badge bg-info">{{ limit.get_dob_schedule_type_display }}</span>
+                                        <button class="btn btn-sm btn-outline-info" 
+                                                data-bs-toggle="tooltip" 
+                                                data-bs-placement="top" 
+                                                title="{{ limit.dob_schedule_detail }}">
+                                            <i class="fas fa-info-circle"></i>
+                                        </button>
+                                        {% else %}
+                                        <span class="badge bg-secondary">None</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <small>
+                                            From: {{ limit.active_from|date:"M d, Y" }}<br>
+                                            {% if limit.active_until %}
+                                            To: {{ limit.active_until|date:"M d, Y" }}
+                                            {% else %}
+                                            To: Indefinite
+                                            {% endif %}
+                                        </small>
+                                    </td>
+                                    <td>
+                                        {% if limit.is_active %}
+                                        <span class="badge bg-success">Active</span>
+                                        {% else %}
+                                        <span class="badge bg-danger">Inactive</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'supply_chain:edit_purchase_limit' limit.id %}" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-edit"></i> Edit
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i> No purchase limits defined yet. Add your first limit.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Purchase Limit Guidelines</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Period Types</h6>
+                            <ul class="list-group mb-3">
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Daily
+                                    <span class="badge bg-primary rounded-pill">Resets at midnight</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Weekly
+                                    <span class="badge bg-primary rounded-pill">Resets Monday 00:00</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Monthly
+                                    <span class="badge bg-primary rounded-pill">Resets 1st of month</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    One-time
+                                    <span class="badge bg-danger rounded-pill">Never resets</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Date of Birth Schedule Types</h6>
+                            <ul class="list-group mb-3">
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    No Schedule
+                                    <span class="badge bg-secondary rounded-pill">Anyone can purchase</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Day of Week
+                                    <span class="badge bg-info rounded-pill">Based on birth year digit</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Even/Odd Days
+                                    <span class="badge bg-info rounded-pill">Based on birth day</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Last Digit
+                                    <span class="badge bg-info rounded-pill">Based on birth day digit</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle me-2"></i> <strong>Important:</strong> 
+                        When configuring DOB schedules, ensure the JSON format is correct and comprehensive to avoid purchase eligibility issues.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // Initialize tooltips
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl)
+    })
+</script>
+{% endblock %}

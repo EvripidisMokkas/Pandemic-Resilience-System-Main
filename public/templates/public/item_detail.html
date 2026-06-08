@@ -1,0 +1,173 @@
+{% extends "public/base.html" %}
+{% load static %}
+
+{% block public_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-info-circle"></i> Item Details</h2>
+    <a href="javascript:history.back()" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Back to Results
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card shadow mb-4">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">{{ item.name }}</h4>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <p><strong>Item Type:</strong> {{ item.get_item_type_display }}</p>
+                        <p><strong>Price:</strong> ${{ item.price }}</p>
+                        <p>
+                            <strong>Stock Level:</strong>
+                            {% if item.current_stock > 10 %}
+                                <span class="badge badge-success">In Stock ({{ item.current_stock }})</span>
+                            {% elif item.current_stock > 0 %}
+                                <span class="badge badge-warning">Limited Stock ({{ item.current_stock }})</span>
+                            {% else %}
+                                <span class="badge badge-danger">Out of Stock</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Brand:</strong> {{ item.brand }}</p>
+                        <p><strong>Package Size:</strong> {{ item.package_size }}</p>
+                        <p><strong>Critical Item:</strong> {% if item.is_critical %}<span class="badge badge-danger">Yes</span>{% else %}<span class="badge badge-secondary">No</span>{% endif %}</p>
+                    </div>
+                </div>
+                
+                <h5>Description</h5>
+                <p>{{ item.description|default:"No description available." }}</p>
+                
+                {% if item.purchase_limit %}
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle"></i> Purchase Limit: {{ item.purchase_limit }} per customer
+                    </div>
+                {% endif %}
+                
+                {% if item.is_critical %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> This item has been designated as critical during the current pandemic response.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card shadow mb-4">
+            <div class="card-header bg-info text-white">
+                <h4 class="mb-0">Available at {{ item.location.name }}</h4>
+            </div>
+            <div class="card-body">
+                <p><strong>Address:</strong> {{ item.location.address }}</p>
+                <p><strong>Phone:</strong> {{ item.location.phone_number }}</p>
+                <p><strong>Hours:</strong> {{ item.location.business_hours }}</p>
+                <p><strong>Notes:</strong> {{ item.location.notes|default:"No special notes." }}</p>
+                
+                <div class="mt-4">
+                    <h5>Merchant Information</h5>
+                    <p><strong>Business Name:</strong> {{ item.location.merchant.business_name }}</p>
+                    <p><strong>Business Type:</strong> {{ item.location.merchant.get_business_type_display }}</p>
+                </div>
+            </div>
+        </div>
+        
+        {% if user_can_reserve and item.current_stock > 0 %}
+            <div class="card shadow mb-4">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0"><i class="fas fa-clipboard-check"></i> Reserve This Item</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="{% url 'public:reserve_item' item.id item.location.id %}">
+                        {% csrf_token %}
+                        
+                        <div class="form-group">
+                            <label for="id_quantity">Quantity</label>
+                            {{ form.quantity }}
+                            <small class="form-text text-muted">{{ form.quantity.help_text }}</small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <div class="custom-control custom-checkbox">
+                                {{ form.for_self }}
+                                <label class="custom-control-label" for="id_for_self">{{ form.for_self.label }}</label>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group" id="family_member_group">
+                            <label for="id_for_family_member">Family Member</label>
+                            {{ form.for_family_member }}
+                            <small class="form-text text-muted">{{ form.for_family_member.help_text }}</small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="id_notes">Notes (Optional)</label>
+                            {{ form.notes }}
+                        </div>
+                        
+                        <button type="submit" class="btn btn-success btn-block">
+                            <i class="fas fa-clipboard-check"></i> Reserve Item
+                        </button>
+                    </form>
+                </div>
+            </div>
+        {% elif not user_can_reserve and item.current_stock > 0 %}
+            <div class="card border-danger mb-4">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0"><i class="fas fa-exclamation-circle"></i> Reservation Not Available</h4>
+                </div>
+                <div class="card-body">
+                    <p>{{ reason }}</p>
+                    <a href="{% url 'public:my_reservations' %}" class="btn btn-outline-danger">
+                        <i class="fas fa-clipboard-list"></i> View My Reservations
+                    </a>
+                </div>
+            </div>
+        {% elif item.current_stock == 0 %}
+            <div class="card mb-4">
+                <div class="card-header bg-warning text-white">
+                    <h4 class="mb-0"><i class="fas fa-bell"></i> Create Stock Alert</h4>
+                </div>
+                <div class="card-body">
+                    <p>This item is currently out of stock. Would you like to be notified when it becomes available?</p>
+                    <a href="{% url 'public:create_stock_alert' %}" class="btn btn-warning btn-block">
+                        <i class="fas fa-bell"></i> Create Stock Alert
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Toggle family member dropdown based on "for self" checkbox
+    $(document).ready(function() {
+        $('#id_quantity').addClass('form-control');
+        $('#id_for_family_member').addClass('form-control');
+        $('#id_notes').addClass('form-control');
+        $('#id_for_self').addClass('custom-control-input');
+        
+        // Show/hide family member dropdown based on "for self" checkbox
+        function toggleFamilyMember() {
+            if ($('#id_for_self').is(':checked')) {
+                $('#family_member_group').hide();
+            } else {
+                $('#family_member_group').show();
+            }
+        }
+        
+        // Run on page load
+        toggleFamilyMember();
+        
+        // Run when checkbox changes
+        $('#id_for_self').change(function() {
+            toggleFamilyMember();
+        });
+    });
+</script>
+{% endblock %}

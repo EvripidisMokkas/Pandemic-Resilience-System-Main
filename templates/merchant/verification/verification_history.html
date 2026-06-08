@@ -1,0 +1,145 @@
+{% extends 'merchant/base_merchant.html' %}
+{% load static %}
+
+{% block merchant_title %}Verification History{% endblock %}
+
+{% block page_title %}Verification History{% endblock %}
+{% block page_subtitle %}Track all customer verification attempts and results.{% endblock %}
+
+{% block merchant_content %}
+<div class="card merchant-card">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h5 class="card-title mb-0">
+            <i class="fas fa-history text-primary me-2"></i> Verification Records
+        </h5>
+        <a href="{% url 'merchant:customer_verification' %}" class="btn btn-primary btn-sm">
+            <i class="fas fa-id-card me-1"></i> Verify New Customer
+        </a>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover table-striped">
+                <thead class="table-light">
+                    <tr>
+                        <th>Date & Time</th>
+                        <th>PRS ID</th>
+                        <th>Customer</th>
+                        <th>Status</th>
+                        <th>Location</th>
+                        <th>Verified By</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for verification in verifications %}
+                    <tr>
+                        <td>{{ verification.timestamp|date:"M d, Y H:i" }}</td>
+                        <td>{{ verification.prs_id }}</td>
+                        <td>
+                            {% if verification.customer %}
+                                {{ verification.customer.full_name }}
+                            {% else %}
+                                <span class="text-muted">N/A</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if verification.status == 'verified' %}
+                                <span class="badge bg-success">Verified</span>
+                            {% elif verification.status == 'not_found' %}
+                                <span class="badge bg-danger">Not Found</span>
+                            {% elif verification.status == 'invalid_id' %}
+                                <span class="badge bg-warning text-dark">Invalid Format</span>
+                            {% else %}
+                                <span class="badge bg-secondary">{{ verification.get_status_display }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ verification.location.name }}</td>
+                        <td>{{ verification.verified_by.full_name }}</td>
+                        <td>
+                            {% if verification.status == 'verified' %}
+                                <a href="{% url 'merchant:customer_verification' %}?prs_id={{ verification.prs_id }}" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-redo-alt"></i>
+                                </a>
+                            {% endif %}
+                            
+                            {% if verification.eligibility_checks.exists %}
+                                <button class="btn btn-sm btn-outline-info" data-bs-toggle="modal" data-bs-target="#checksModal{{ verification.id }}">
+                                    <i class="fas fa-clipboard-check"></i>
+                                </button>
+                                
+                                <!-- Eligibility Checks Modal -->
+                                <div class="modal fade" id="checksModal{{ verification.id }}" tabindex="-1" aria-hidden="true">
+                                    <div class="modal-dialog modal-lg">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title">Eligibility Checks for {{ verification.prs_id }}</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <div class="table-responsive">
+                                                    <table class="table table-sm">
+                                                        <thead>
+                                                            <tr>
+                                                                <th>Time</th>
+                                                                <th>Item</th>
+                                                                <th>Quantity</th>
+                                                                <th>Result</th>
+                                                                <th>Message</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            {% for check in verification.eligibility_checks.all %}
+                                                            <tr>
+                                                                <td>{{ check.timestamp|date:"H:i:s" }}</td>
+                                                                <td>{{ check.item.name }}</td>
+                                                                <td>{{ check.quantity_requested }} {{ check.item.unit_of_measure }}</td>
+                                                                <td>
+                                                                    {% if check.result == 'eligible' %}
+                                                                        <span class="badge bg-success">Eligible</span>
+                                                                    {% else %}
+                                                                        <span class="badge bg-danger">Not Eligible</span>
+                                                                    {% endif %}
+                                                                </td>
+                                                                <td>{{ check.message }}</td>
+                                                            </tr>
+                                                            {% empty %}
+                                                            <tr>
+                                                                <td colspan="5" class="text-center">No eligibility checks found.</td>
+                                                            </tr>
+                                                            {% endfor %}
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-4">
+                            <div class="text-muted">
+                                <i class="fas fa-info-circle me-1"></i> No verification records found.
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block merchant_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Add any JavaScript functionality needed for the verification history page
+    });
+</script>
+{% endblock %}

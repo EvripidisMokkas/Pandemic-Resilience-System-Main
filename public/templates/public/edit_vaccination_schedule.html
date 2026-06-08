@@ -1,0 +1,225 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'public:home' %}">Home</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'public:vaccination_management' %}">Vaccination Management</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'public:vaccination_schedules' %}">Vaccination Schedules</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Edit Schedule</li>
+                </ol>
+            </nav>
+            <h2 class="text-primary"><i class="fas fa-edit me-2"></i>Edit Vaccination Schedule</h2>
+            <p class="text-muted">Update the details of a scheduled vaccination.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Schedule Details</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {% for error in form.non_field_errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        
+                        <div class="row mb-3">
+                            <label for="{{ form.family_member.id_for_label }}" class="col-md-3 col-form-label">Family Member</label>
+                            <div class="col-md-9">
+                                <input type="text" class="form-control-plaintext" readonly value="{{ schedule.family_member.first_name }} {{ schedule.family_member.last_name }}">
+                                {{ form.family_member.as_hidden }}
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <label for="{{ form.vaccine_name.id_for_label }}" class="col-md-3 col-form-label">Vaccine Name</label>
+                            <div class="col-md-9">
+                                {{ form.vaccine_name }}
+                                {% if form.vaccine_name.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.vaccine_name.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                {% if form.vaccine_name.help_text %}
+                                    <small class="form-text text-muted">{{ form.vaccine_name.help_text }}</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <label for="{{ form.vaccine_type.id_for_label }}" class="col-md-3 col-form-label">Vaccine Type</label>
+                            <div class="col-md-9">
+                                {{ form.vaccine_type }}
+                                {% if form.vaccine_type.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.vaccine_type.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                {% if form.vaccine_type.help_text %}
+                                    <small class="form-text text-muted">{{ form.vaccine_type.help_text }}</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <label for="{{ form.dose_number.id_for_label }}" class="col-md-3 col-form-label">Dose Number</label>
+                            <div class="col-md-9">
+                                {{ form.dose_number }}
+                                {% if form.dose_number.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.dose_number.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                {% if form.dose_number.help_text %}
+                                    <small class="form-text text-muted">{{ form.dose_number.help_text }}</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <label for="{{ form.scheduled_date.id_for_label }}" class="col-md-3 col-form-label">Scheduled Date</label>
+                            <div class="col-md-9">
+                                {{ form.scheduled_date }}
+                                {% if form.scheduled_date.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.scheduled_date.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                {% if form.scheduled_date.help_text %}
+                                    <small class="form-text text-muted">{{ form.scheduled_date.help_text }}</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <label for="{{ form.notes.id_for_label }}" class="col-md-3 col-form-label">Notes</label>
+                            <div class="col-md-9">
+                                {{ form.notes }}
+                                {% if form.notes.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.notes.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                {% if form.notes.help_text %}
+                                    <small class="form-text text-muted">{{ form.notes.help_text }}</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-9 offset-md-3">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save me-2"></i>Save Changes
+                                </button>
+                                <a href="{% url 'public:vaccination_schedules' %}" class="btn btn-secondary">
+                                    <i class="fas fa-times me-2"></i>Cancel
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Schedule Information</h5>
+                </div>
+                <div class="card-body">
+                    {% if schedule.completed %}
+                        <div class="alert alert-success">
+                            <h6><i class="fas fa-check-circle me-2"></i>Completed Vaccination</h6>
+                            <p>This vaccination has been marked as completed on {{ schedule.completed_date }}.</p>
+                            <p class="mb-0">You can still update the details if needed, but consider whether it's necessary to modify a completed vaccination record.</p>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info">
+                            <h6><i class="fas fa-info-circle me-2"></i>Pending Vaccination</h6>
+                            <p>This vaccination is still pending. You may update the details as needed.</p>
+                            <p class="mb-0">Don't forget to set reminders to ensure you don't miss this vaccination appointment!</p>
+                        </div>
+                    {% endif %}
+                    
+                    {% if associated_reminders %}
+                        <div class="alert alert-warning">
+                            <h6><i class="fas fa-bell me-2"></i>Existing Reminders</h6>
+                            <p>This vaccination has {{ associated_reminders|length }} associated reminder{{ associated_reminders|length|pluralize }}:</p>
+                            <ul class="mb-0">
+                                {% for reminder in associated_reminders %}
+                                    <li>{{ reminder.reminder_date }} ({{ reminder.get_notification_method_display }})</li>
+                                {% endfor %}
+                            </ul>
+                            <p class="mt-2 mb-0">If you change the scheduled date, consider updating your reminders as well.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'public:add_vaccination_reminder' %}?schedule_id={{ schedule.id }}" class="btn btn-outline-primary">
+                            <i class="fas fa-bell me-2"></i>Add Reminder
+                        </a>
+                        {% if not schedule.completed %}
+                            <a href="{% url 'public:mark_schedule_completed' schedule.id %}" class="btn btn-outline-success">
+                                <i class="fas fa-check-circle me-2"></i>Mark as Completed
+                            </a>
+                        {% endif %}
+                        <a href="{% url 'public:delete_vaccination_schedule' schedule.id %}" class="btn btn-outline-danger">
+                            <i class="fas fa-trash me-2"></i>Delete Schedule
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Apply Bootstrap classes to form fields
+        const formControls = document.querySelectorAll('input, select, textarea');
+        formControls.forEach(function(control) {
+            if (control.type === 'text' || control.type === 'number' || control.type === 'date') {
+                control.classList.add('form-control');
+            } else if (control.tagName === 'SELECT') {
+                control.classList.add('form-select');
+            } else if (control.tagName === 'TEXTAREA') {
+                control.classList.add('form-control');
+            }
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,250 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'public:home' %}">Home</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'public:vaccination_management' %}">Vaccination Management</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'public:vaccination_certificates' %}">Certificates</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Certificate Details</li>
+                </ol>
+            </nav>
+            <h2 class="text-primary"><i class="fas fa-certificate me-2"></i>Vaccination Certificate</h2>
+            <p class="text-muted">Digital certificate for {{ certificate.vaccination_record.family_member.first_name }} {{ certificate.vaccination_record.family_member.last_name }}</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        Certificate #{{ certificate.certificate_number }}
+                        {% if certificate.status == 'active' %}
+                            <span class="badge bg-success ms-2">Active</span>
+                        {% elif certificate.status == 'expired' %}
+                            <span class="badge bg-warning ms-2">Expired</span>
+                        {% elif certificate.status == 'revoked' %}
+                            <span class="badge bg-danger ms-2">Revoked</span>
+                        {% endif %}
+                    </h5>
+                    <div>
+                        <button onclick="window.print()" class="btn btn-sm btn-light">
+                            <i class="fas fa-print me-1"></i> Print
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-8">
+                            <div class="certificate-details p-3 border rounded">
+                                <h3 class="text-center mb-4">COVID-19 Vaccination Certificate</h3>
+                                
+                                <div class="row mb-3">
+                                    <div class="col-md-4"><strong>Name:</strong></div>
+                                    <div class="col-md-8">{{ certificate.vaccination_record.family_member.first_name }} {{ certificate.vaccination_record.family_member.last_name }}</div>
+                                </div>
+                                
+                                <div class="row mb-3">
+                                    <div class="col-md-4"><strong>Date of Birth:</strong></div>
+                                    <div class="col-md-8">{{ certificate.vaccination_record.family_member.date_of_birth }}</div>
+                                </div>
+                                
+                                <div class="row mb-3">
+                                    <div class="col-md-4"><strong>Vaccine:</strong></div>
+                                    <div class="col-md-8">{{ certificate.vaccination_record.vaccine_name }}</div>
+                                </div>
+                                
+                                <div class="row mb-3">
+                                    <div class="col-md-4"><strong>Vaccine Type:</strong></div>
+                                    <div class="col-md-8">{{ certificate.vaccination_record.vaccine_type }}</div>
+                                </div>
+                                
+                                <div class="row mb-3">
+                                    <div class="col-md-4"><strong>Dose:</strong></div>
+                                    <div class="col-md-8">{{ certificate.vaccination_record.dose_number }}</div>
+                                </div>
+                                
+                                <div class="row mb-3">
+                                    <div class="col-md-4"><strong>Date Administered:</strong></div>
+                                    <div class="col-md-8">{{ certificate.vaccination_record.date_administered }}</div>
+                                </div>
+                                
+                                <div class="row mb-3">
+                                    <div class="col-md-4"><strong>Administered By:</strong></div>
+                                    <div class="col-md-8">{{ certificate.vaccination_record.administered_by }}</div>
+                                </div>
+                                
+                                <div class="row mb-3">
+                                    <div class="col-md-4"><strong>Batch Number:</strong></div>
+                                    <div class="col-md-8">{{ certificate.vaccination_record.batch_number|default:"N/A" }}</div>
+                                </div>
+                                
+                                <div class="row mb-3">
+                                    <div class="col-md-4"><strong>Certificate Number:</strong></div>
+                                    <div class="col-md-8">{{ certificate.certificate_number }}</div>
+                                </div>
+                                
+                                <div class="row mb-3">
+                                    <div class="col-md-4"><strong>Issue Date:</strong></div>
+                                    <div class="col-md-8">{{ certificate.issue_date|date:"F j, Y" }}</div>
+                                </div>
+                                
+                                <div class="row mb-3">
+                                    <div class="col-md-4"><strong>Expiry Date:</strong></div>
+                                    <div class="col-md-8">{{ certificate.expiry_date|date:"F j, Y" }}</div>
+                                </div>
+                                
+                                <div class="row mb-3">
+                                    <div class="col-md-4"><strong>Status:</strong></div>
+                                    <div class="col-md-8">
+                                        {% if certificate.status == 'active' %}
+                                            <span class="badge bg-success">Active</span>
+                                        {% elif certificate.status == 'expired' %}
+                                            <span class="badge bg-warning">Expired</span>
+                                        {% elif certificate.status == 'revoked' %}
+                                            <span class="badge bg-danger">Revoked</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                
+                                {% if certificate.status == 'revoked' %}
+                                    <div class="row mb-3">
+                                        <div class="col-md-4"><strong>Revocation Date:</strong></div>
+                                        <div class="col-md-8">{{ certificate.revocation_date|date:"F j, Y" }}</div>
+                                    </div>
+                                    
+                                    <div class="row mb-3">
+                                        <div class="col-md-4"><strong>Revocation Reason:</strong></div>
+                                        <div class="col-md-8">{{ certificate.revocation_reason }}</div>
+                                    </div>
+                                {% endif %}
+                                
+                                <div class="text-center mt-4">
+                                    <p class="small text-muted">
+                                        This certificate is valid until {{ certificate.expiry_date|date:"F j, Y" }}.
+                                        Verify this certificate at <strong>{{ request.get_host }}/verify</strong>
+                                    </p>
+                                    <p class="small text-muted">
+                                        Issued by Pandemic Resilience System (PRS)
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            {% if certificate.qr_code %}
+                                <img src="{{ certificate.qr_code.url }}" alt="Certificate QR Code" class="img-fluid mb-3">
+                                <p class="small text-muted">Scan to verify</p>
+                                <a href="{{ certificate.qr_code.url }}" download class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-download me-1"></i>Download QR Code
+                                </a>
+                            {% else %}
+                                <div class="alert alert-warning">
+                                    QR code not available
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between mt-4">
+                        <a href="{% url 'public:vaccination_certificates' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Back to Certificates
+                        </a>
+                        <a href="{% url 'public:verify_certificate' %}?certificate_number={{ certificate.certificate_number }}" class="btn btn-success">
+                            <i class="fas fa-check-circle me-2"></i>Verify This Certificate
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Certificate Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert {% if certificate.status == 'active' %}alert-success{% elif certificate.status == 'expired' %}alert-warning{% else %}alert-danger{% endif %}">
+                        <h6>
+                            <i class="fas {% if certificate.status == 'active' %}fa-check-circle{% elif certificate.status == 'expired' %}fa-exclamation-circle{% else %}fa-times-circle{% endif %} me-2"></i>
+                            Certificate Status: {{ certificate.get_status_display }}
+                        </h6>
+                        {% if certificate.status == 'active' %}
+                            <p>This certificate is valid and can be used as proof of vaccination.</p>
+                        {% elif certificate.status == 'expired' %}
+                            <p>This certificate has expired. Please check if you need a booster or renewal.</p>
+                        {% else %}
+                            <p>This certificate has been revoked and is no longer valid.</p>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <h6><i class="fas fa-info-circle me-2"></i>How to Use This Certificate</h6>
+                        <ul class="mb-0">
+                            <li>Show this digital certificate on your device</li>
+                            <li>Print a physical copy for offline use</li>
+                            <li>Share the QR code for quick verification</li>
+                            <li>Provide the certificate number when requested</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="alert alert-warning">
+                        <h6><i class="fas fa-exclamation-triangle me-2"></i>Important Notice</h6>
+                        <p class="mb-0">This certificate belongs to a specific individual and should not be shared with unauthorized parties. Misuse may result in legal consequences.</p>
+                    </div>
+                </div>
+            </div>
+            
+            {% if certificate.vaccination_record.document %}
+                <div class="card shadow-sm">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0">Supporting Documentation</h5>
+                    </div>
+                    <div class="card-body text-center">
+                        {% if certificate.vaccination_record.document.url|lower|endswith:'.pdf' %}
+                            <a href="{{ certificate.vaccination_record.document.url }}" target="_blank" class="btn btn-outline-primary mb-2">
+                                <i class="fas fa-file-pdf me-2"></i>View Original Document
+                            </a>
+                        {% else %}
+                            <img src="{{ certificate.vaccination_record.document.url }}" alt="Vaccination Document" class="img-fluid rounded mb-2">
+                        {% endif %}
+                        <p class="text-muted small">
+                            Original documentation submitted with vaccination record
+                        </p>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    @media print {
+        body * {
+            visibility: hidden;
+        }
+        .certificate-details, .certificate-details * {
+            visibility: visible;
+        }
+        .certificate-details {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            padding: 20px;
+        }
+        .breadcrumb, .card-header, .btn, .card-footer {
+            display: none;
+        }
+    }
+</style>
+{% endblock %}

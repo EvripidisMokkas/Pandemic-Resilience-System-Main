@@ -1,0 +1,510 @@
+{% extends 'merchant/base_merchant.html' %}
+{% load static %}
+
+{% block merchant_title %}Merchant Registration{% endblock %}
+
+{% block page_title %}Merchant Registration{% endblock %}
+{% block page_subtitle %}Complete the form below to register your business as a merchant in the Pandemic Resilience System.{% endblock %}
+
+{% block merchant_content %}
+<div class="card merchant-card">
+    <div class="card-header bg-primary text-white">
+        <h5 class="card-title mb-0">
+            <i class="fas fa-store me-2"></i> Business Registration Form
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle me-2"></i>
+            <strong>Important:</strong> All fields marked with an asterisk (*) are required. Please ensure all information is accurate as it will be verified.
+        </div>
+        
+        <form method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
+            {% csrf_token %}
+            
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h5 class="text-primary"><i class="fas fa-building me-2"></i> Business Information</h5>
+                    <hr>
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label for="{{ form.business_name.id_for_label }}" class="form-label">Business Name *</label>
+                    {{ form.business_name }}
+                    {% if form.business_name.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.business_name.errors }}
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label for="{{ form.business_type.id_for_label }}" class="form-label">Business Type *</label>
+                    {{ form.business_type }}
+                    {% if form.business_type.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.business_type.errors }}
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label for="{{ form.business_registration_number.id_for_label }}" class="form-label">Business Registration Number *</label>
+                    {{ form.business_registration_number }}
+                    {% if form.business_registration_number.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.business_registration_number.errors }}
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label for="confirm_business_registration" class="form-label">Confirm Business Registration Number *</label>
+                    <input type="text" name="confirm_business_registration" id="confirm_business_registration" class="form-control" required>
+                    {% if form.confirm_business_registration.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.confirm_business_registration.errors }}
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label for="{{ form.tax_id.id_for_label }}" class="form-label">Tax ID *</label>
+                    {{ form.tax_id }}
+                    {% if form.tax_id.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.tax_id.errors }}
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label for="confirm_tax_id" class="form-label">Confirm Tax ID *</label>
+                    <input type="text" name="confirm_tax_id" id="confirm_tax_id" class="form-control" required>
+                    {% if form.confirm_tax_id.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.confirm_tax_id.errors }}
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <label for="{{ form.years_in_business.id_for_label }}" class="form-label">Years in Business</label>
+                    {{ form.years_in_business }}
+                    {% if form.years_in_business.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.years_in_business.errors }}
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <label for="{{ form.number_of_employees.id_for_label }}" class="form-label">Number of Employees</label>
+                    {{ form.number_of_employees }}
+                    {% if form.number_of_employees.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.number_of_employees.errors }}
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <label for="{{ form.website.id_for_label }}" class="form-label">Website (optional)</label>
+                    {{ form.website }}
+                    {% if form.website.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.website.errors }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h5 class="text-primary"><i class="fas fa-phone me-2"></i> Contact Information</h5>
+                    <hr>
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label for="{{ form.contact_phone.id_for_label }}" class="form-label">Contact Phone *</label>
+                    {{ form.contact_phone }}
+                    <small class="form-text text-muted">Format: +XXXXXXXXXXX (10-15 digits)</small>
+                    {% if form.contact_phone.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.contact_phone.errors }}
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label for="{{ form.contact_email.id_for_label }}" class="form-label">Contact Email *</label>
+                    {{ form.contact_email }}
+                    {% if form.contact_email.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.contact_email.errors }}
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label for="{{ form.emergency_contact_name.id_for_label }}" class="form-label">Emergency Contact Name</label>
+                    {{ form.emergency_contact_name }}
+                    {% if form.emergency_contact_name.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.emergency_contact_name.errors }}
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label for="{{ form.emergency_contact_phone.id_for_label }}" class="form-label">Emergency Contact Phone</label>
+                    {{ form.emergency_contact_phone }}
+                    {% if form.emergency_contact_phone.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.emergency_contact_phone.errors }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h5 class="text-primary"><i class="fas fa-map-marker-alt me-2"></i> Business Address</h5>
+                    <hr>
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label for="{{ form.address_line1.id_for_label }}" class="form-label">Address Line 1 *</label>
+                    {{ form.address_line1 }}
+                    {% if form.address_line1.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.address_line1.errors }}
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label for="{{ form.address_line2.id_for_label }}" class="form-label">Address Line 2</label>
+                    {{ form.address_line2 }}
+                    {% if form.address_line2.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.address_line2.errors }}
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <label for="{{ form.city.id_for_label }}" class="form-label">City *</label>
+                    {{ form.city }}
+                    {% if form.city.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.city.errors }}
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <label for="{{ form.state_province.id_for_label }}" class="form-label">State/Province *</label>
+                    {{ form.state_province }}
+                    {% if form.state_province.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.state_province.errors }}
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <label for="{{ form.postal_code.id_for_label }}" class="form-label">Postal Code *</label>
+                    {{ form.postal_code }}
+                    {% if form.postal_code.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.postal_code.errors }}
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-12 mb-3">
+                    <label for="{{ form.country.id_for_label }}" class="form-label">Country *</label>
+                    {{ form.country }}
+                    {% if form.country.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.country.errors }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h5 class="text-primary"><i class="fas fa-file-upload me-2"></i> Required Documents</h5>
+                    <hr>
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <label for="{{ form.business_license.id_for_label }}" class="form-label">Business License *</label>
+                    {{ form.business_license }}
+                    <small class="form-text text-muted">Upload a copy of your business license (PDF, JPG, PNG)</small>
+                    {% if form.business_license.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.business_license.errors }}
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <label for="{{ form.tax_document.id_for_label }}" class="form-label">Tax Document *</label>
+                    {{ form.tax_document }}
+                    <small class="form-text text-muted">Upload a copy of your tax registration document (PDF, JPG, PNG)</small>
+                    {% if form.tax_document.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.tax_document.errors }}
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <label for="{{ form.identity_proof.id_for_label }}" class="form-label">Identity Proof *</label>
+                    {{ form.identity_proof }}
+                    <small class="form-text text-muted">Upload proof of identity for the business owner (PDF, JPG, PNG)</small>
+                    {% if form.identity_proof.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.identity_proof.errors }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h5 class="text-primary"><i class="fas fa-cog me-2"></i> Additional Settings</h5>
+                    <hr>
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <div class="form-check">
+                        {{ form.accepts_government_vouchers }}
+                        <label class="form-check-label" for="{{ form.accepts_government_vouchers.id_for_label }}">
+                            This business accepts government vouchers
+                        </label>
+                    </div>
+                    {% if form.accepts_government_vouchers.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.accepts_government_vouchers.errors }}
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <div class="form-check">
+                        {{ form.has_priority_supply_agreement }}
+                        <label class="form-check-label" for="{{ form.has_priority_supply_agreement.id_for_label }}">
+                            This business has a priority supply agreement
+                        </label>
+                    </div>
+                    {% if form.has_priority_supply_agreement.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.has_priority_supply_agreement.errors }}
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-12 mb-3">
+                    <label for="{{ form.notes.id_for_label }}" class="form-label">Additional Notes</label>
+                    {{ form.notes }}
+                    <small class="form-text text-muted">Any additional information you'd like to provide about your business</small>
+                    {% if form.notes.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.notes.errors }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h5 class="text-primary"><i class="fas fa-check-circle me-2"></i> Terms and Conditions</h5>
+                    <hr>
+                </div>
+                
+                <div class="col-md-12 mb-3">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="agree_to_terms" id="agree_to_terms" required>
+                        <label class="form-check-label" for="agree_to_terms">
+                            I have read and agree to the <a href="#" data-bs-toggle="modal" data-bs-target="#termsModal">Terms and Conditions</a> *
+                        </label>
+                        {% if form.agree_to_terms.errors %}
+                        <div class="invalid-feedback d-block">
+                            {{ form.agree_to_terms.errors }}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="col-md-12 mb-3">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="agree_to_privacy" id="agree_to_privacy" required>
+                        <label class="form-check-label" for="agree_to_privacy">
+                            I have read and agree to the <a href="#" data-bs-toggle="modal" data-bs-target="#privacyModal">Privacy Policy</a> *
+                        </label>
+                        {% if form.agree_to_privacy.errors %}
+                        <div class="invalid-feedback d-block">
+                            {{ form.agree_to_privacy.errors }}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="col-md-12 mb-3">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="verify_information" id="verify_information" required>
+                        <label class="form-check-label" for="verify_information">
+                            I verify that all information provided is correct and accurate *
+                        </label>
+                        {% if form.verify_information.errors %}
+                        <div class="invalid-feedback d-block">
+                            {{ form.verify_information.errors }}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-12 text-end">
+                    <button type="submit" class="btn btn-primary btn-lg merchant-action-btn">
+                        <i class="fas fa-paper-plane me-2"></i> Submit Registration
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Terms and Conditions Modal -->
+<div class="modal fade" id="termsModal" tabindex="-1" aria-labelledby="termsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="termsModalLabel">Terms and Conditions</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <h4>Merchant Terms and Conditions</h4>
+                <p>These terms and conditions ("Terms") govern your participation as a merchant in the Pandemic Resilience System (PRS). By submitting your registration, you agree to be bound by these Terms.</p>
+                
+                <h5>1. Registration and Approval</h5>
+                <p>1.1. All merchant registrations are subject to review and approval by PRS administrators.</p>
+                <p>1.2. You must provide accurate and complete information during registration.</p>
+                <p>1.3. PRS reserves the right to reject any registration without providing a reason.</p>
+                
+                <h5>2. Compliance with Regulations</h5>
+                <p>2.1. As a merchant, you agree to comply with all applicable laws, regulations, and PRS policies.</p>
+                <p>2.2. You agree to adhere to any purchase limitations and restrictions implemented during emergency situations.</p>
+                <p>2.3. You agree to maintain accurate inventory records and report critical item stock levels as required.</p>
+                
+                <h5>3. Data Privacy and Security</h5>
+                <p>3.1. You agree to protect the personal information of customers in accordance with applicable data protection laws.</p>
+                <p>3.2. You authorize PRS to collect, use, store, and process your business information as described in the Privacy Policy.</p>
+                
+                <h5>4. Termination</h5>
+                <p>4.1. PRS reserves the right to suspend or terminate your merchant account for violation of these Terms or for any other reason deemed appropriate.</p>
+                <p>4.2. You may request to deactivate your merchant account at any time by contacting PRS support.</p>
+                
+                <h5>5. Amendments</h5>
+                <p>5.1. PRS may modify these Terms at any time by posting the revised Terms on the platform.</p>
+                <p>5.2. Your continued use of the merchant portal after such modifications constitutes your acceptance of the revised Terms.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">I Understand</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Privacy Policy Modal -->
+<div class="modal fade" id="privacyModal" tabindex="-1" aria-labelledby="privacyModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="privacyModalLabel">Privacy Policy</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <h4>Merchant Privacy Policy</h4>
+                <p>This Privacy Policy explains how the Pandemic Resilience System (PRS) collects, uses, and protects your information as a merchant participant.</p>
+                
+                <h5>1. Information We Collect</h5>
+                <p>1.1. Business information, including name, registration number, tax ID, and contact details.</p>
+                <p>1.2. Documentation provided during registration and verification processes.</p>
+                <p>1.3. Inventory data, sales records, and compliance information.</p>
+                <p>1.4. Location data for your business establishments.</p>
+                
+                <h5>2. How We Use Your Information</h5>
+                <p>2.1. To verify your identity and business credentials.</p>
+                <p>2.2. To manage critical supply chains during emergency situations.</p>
+                <p>2.3. To monitor compliance with emergency regulations and purchase limits.</p>
+                <p>2.4. To generate statistical data for public health and emergency response planning.</p>
+                
+                <h5>3. Information Sharing</h5>
+                <p>3.1. We may share your information with government agencies responsible for emergency management and public health.</p>
+                <p>3.2. Aggregated, anonymized data may be shared with research institutions and other third parties for public health research.</p>
+                <p>3.3. We will not sell your information to third parties for marketing purposes.</p>
+                
+                <h5>4. Data Security</h5>
+                <p>4.1. We implement appropriate security measures to protect your information from unauthorized access and disclosure.</p>
+                <p>4.2. Sensitive data, such as tax documents and business credentials, are encrypted and stored securely.</p>
+                
+                <h5>5. Your Rights</h5>
+                <p>5.1. You have the right to access, correct, and update your information.</p>
+                <p>5.2. You may request a copy of your data or request data deletion, subject to legal and regulatory requirements.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">I Understand</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block merchant_js %}
+<script>
+    // Form validation
+    (function() {
+        'use strict';
+        
+        // Fetch all forms we want to apply validation styles to
+        var forms = document.querySelectorAll('.needs-validation');
+        
+        // Loop over them and prevent submission
+        Array.prototype.slice.call(forms).forEach(function(form) {
+            form.addEventListener('submit', function(event) {
+                if (!form.checkValidity()) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                
+                form.classList.add('was-validated');
+            }, false);
+        });
+        
+        // Confirm fields validation
+        document.getElementById('confirm_business_registration').addEventListener('input', function() {
+            const original = document.getElementById('{{ form.business_registration_number.id_for_label }}').value;
+            if (this.value !== original) {
+                this.setCustomValidity('Business registration numbers do not match');
+            } else {
+                this.setCustomValidity('');
+            }
+        });
+        
+        document.getElementById('confirm_tax_id').addEventListener('input', function() {
+            const original = document.getElementById('{{ form.tax_id.id_for_label }}').value;
+            if (this.value !== original) {
+                this.setCustomValidity('Tax IDs do not match');
+            } else {
+                this.setCustomValidity('');
+            }
+        });
+    })();
+</script>
+{% endblock %}

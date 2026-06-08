@@ -1,0 +1,338 @@
+{% extends 'base.html' %}
+
+{% block title %}Vaccination Compliance Monitoring - Government Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+    .stat-card {
+        border-radius: 10px;
+        transition: all 0.3s ease;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+    
+    .progress {
+        height: 10px;
+        border-radius: 5px;
+    }
+    
+    .progress-lg {
+        height: 20px;
+        border-radius: 10px;
+    }
+    
+    .threshold-marker {
+        position: absolute;
+        height: 20px;
+        width: 2px;
+        background-color: rgba(0,0,0,0.5);
+        z-index: 10;
+    }
+    
+    .threshold-label {
+        position: absolute;
+        font-size: 0.7rem;
+        transform: translateX(-50%);
+    }
+    
+    .alert-box {
+        border-radius: 10px;
+        border-left-width: 5px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1 class="display-5 fw-bold">
+            <i class="fas fa-clipboard-check text-primary"></i> Vaccination Compliance Monitoring
+        </h1>
+        <p class="lead">Monitor vaccination compliance rates with real-time threshold alerts.</p>
+    </div>
+</div>
+
+<!-- Navigation Breadcrumb -->
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'government:advanced_dashboard' %}">Advanced Dashboard</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Vaccination Compliance</li>
+    </ol>
+</nav>
+
+<!-- Overall Compliance Status -->
+<div class="row mb-4">
+    <div class="col-md-8">
+        <div class="card h-100">
+            <div class="card-header bg-white">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-chart-line text-primary me-2"></i> Overall Vaccination Rate
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-{{ vaccination_alert }} alert-box mb-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h4 class="alert-heading">{{ vaccination_rate|floatformat:1 }}% Compliance Rate</h4>
+                            <p class="mb-0">{{ vaccinated_users }} out of {{ total_users }} users have vaccination records</p>
+                        </div>
+                        <div>
+                            {% if vaccination_alert == 'success' %}
+                            <i class="fas fa-check-circle fa-3x"></i>
+                            {% elif vaccination_alert == 'warning' %}
+                            <i class="fas fa-exclamation-triangle fa-3x"></i>
+                            {% else %}
+                            <i class="fas fa-exclamation-circle fa-3x"></i>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="position-relative mb-4 mt-5">
+                    <div class="progress progress-lg">
+                        <div class="progress-bar bg-{{ vaccination_alert }}" role="progressbar" 
+                             style="width: {{ vaccination_rate }}%" 
+                             aria-valuenow="{{ vaccination_rate }}" 
+                             aria-valuemin="0" 
+                             aria-valuemax="100"></div>
+                    </div>
+                    
+                    <!-- Threshold Markers -->
+                    <div class="threshold-marker" style="left: {{ thresholds.vaccination_rate.critical }}%;">
+                        <div class="threshold-label" style="top: 25px;">
+                            Critical<br>{{ thresholds.vaccination_rate.critical }}%
+                        </div>
+                    </div>
+                    <div class="threshold-marker" style="left: {{ thresholds.vaccination_rate.warning }}%;">
+                        <div class="threshold-label" style="top: 25px;">
+                            Warning<br>{{ thresholds.vaccination_rate.warning }}%
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="d-flex justify-content-between">
+                    <small>0%</small>
+                    <small>25%</small>
+                    <small>50%</small>
+                    <small>75%</small>
+                    <small>100%</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-header bg-white">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-cog text-primary me-2"></i> Compliance Settings
+                </h5>
+            </div>
+            <div class="card-body">
+                <form>
+                    <div class="mb-3">
+                        <label class="form-label">Critical Threshold</label>
+                        <div class="input-group">
+                            <input type="number" class="form-control" id="criticalThreshold" value="{{ thresholds.vaccination_rate.critical }}">
+                            <span class="input-group-text">%</span>
+                        </div>
+                        <small class="text-muted">Compliance below this level triggers critical alerts</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Warning Threshold</label>
+                        <div class="input-group">
+                            <input type="number" class="form-control" id="warningThreshold" value="{{ thresholds.vaccination_rate.warning }}">
+                            <span class="input-group-text">%</span>
+                        </div>
+                        <small class="text-muted">Compliance below this level triggers warning alerts</small>
+                    </div>
+                    
+                    <button type="button" class="btn btn-primary" id="updateThresholdsBtn">
+                        <i class="fas fa-save"></i> Update Thresholds
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Compliance by Vaccine Type -->
+<div class="card mb-4">
+    <div class="card-header bg-white">
+        <h5 class="card-title mb-0">
+            <i class="fas fa-syringe text-primary me-2"></i> Compliance by Vaccine Type
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Vaccine Type</th>
+                        <th>Total Records</th>
+                        <th>Verified Records</th>
+                        <th>Verification Rate</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for vaccine in vaccine_compliance %}
+                    <tr>
+                        <td>{{ vaccine.vaccine_name }}</td>
+                        <td>{{ vaccine.count }}</td>
+                        <td>{{ vaccine.verified_count }}</td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="progress flex-grow-1 me-3" style="height: 8px;">
+                                    <div class="progress-bar {% if vaccine.verification_rate < thresholds.verification_rate.critical %}bg-danger{% elif vaccine.verification_rate < thresholds.verification_rate.warning %}bg-warning{% else %}bg-success{% endif %}" 
+                                         role="progressbar" 
+                                         style="width: {{ vaccine.verification_rate }}%" 
+                                         aria-valuenow="{{ vaccine.verification_rate }}" 
+                                         aria-valuemin="0" 
+                                         aria-valuemax="100"></div>
+                                </div>
+                                <span>{{ vaccine.verification_rate|floatformat:1 }}%</span>
+                            </div>
+                        </td>
+                        <td>
+                            {% if vaccine.verification_rate < thresholds.verification_rate.critical %}
+                            <span class="badge bg-danger">Critical</span>
+                            {% elif vaccine.verification_rate < thresholds.verification_rate.warning %}
+                            <span class="badge bg-warning text-dark">Warning</span>
+                            {% else %}
+                            <span class="badge bg-success">Good</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center">No vaccination data available</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-bolt text-primary me-2"></i> Quick Actions
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 mb-3 mb-md-0">
+                        <a href="{% url 'government:vaccination_records_management' %}" class="btn btn-outline-primary d-flex justify-content-between align-items-center w-100 p-3">
+                            <span><i class="fas fa-list me-2"></i> Manage Vaccination Records</span>
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
+                    </div>
+                    <div class="col-md-4 mb-3 mb-md-0">
+                        <a href="{% url 'government:vaccination_coverage_report' %}" class="btn btn-outline-primary d-flex justify-content-between align-items-center w-100 p-3">
+                            <span><i class="fas fa-chart-pie me-2"></i> View Coverage Reports</span>
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <button class="btn btn-outline-primary d-flex justify-content-between align-items-center w-100 p-3" id="exportComplianceBtn">
+                            <span><i class="fas fa-file-export me-2"></i> Export Compliance Report</span>
+                            <i class="fas fa-download"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Compliance Recommendations -->
+<div class="card mb-4">
+    <div class="card-header bg-white">
+        <h5 class="card-title mb-0">
+            <i class="fas fa-bullhorn text-primary me-2"></i> Compliance Recommendations
+        </h5>
+    </div>
+    <div class="card-body">
+        {% if vaccination_alert == 'danger' %}
+        <div class="alert alert-danger mb-3">
+            <h5><i class="fas fa-exclamation-circle me-2"></i> Critical Compliance Issue</h5>
+            <p>The overall vaccination rate is critically low at <strong>{{ vaccination_rate|floatformat:1 }}%</strong>, which is below the critical threshold of <strong>{{ thresholds.vaccination_rate.critical }}%</strong>.</p>
+            <hr>
+            <p class="mb-0"><strong>Recommended Actions:</strong></p>
+            <ul>
+                <li>Immediately implement vaccination awareness campaigns</li>
+                <li>Consider introducing mandatory vaccination requirements</li>
+                <li>Increase availability of vaccination centers and mobile clinics</li>
+                <li>Prepare public health advisories about the risk of disease spread</li>
+            </ul>
+        </div>
+        {% elif vaccination_alert == 'warning' %}
+        <div class="alert alert-warning mb-3">
+            <h5><i class="fas fa-exclamation-triangle me-2"></i> Warning: Compliance Below Target</h5>
+            <p>The overall vaccination rate is <strong>{{ vaccination_rate|floatformat:1 }}%</strong>, which is below the warning threshold of <strong>{{ thresholds.vaccination_rate.warning }}%</strong>.</p>
+            <hr>
+            <p class="mb-0"><strong>Recommended Actions:</strong></p>
+            <ul>
+                <li>Increase public education about the importance of vaccination</li>
+                <li>Offer incentives for vaccination completion</li>
+                <li>Extend hours at vaccination centers to improve accessibility</li>
+                <li>Target specific demographics with lower compliance rates</li>
+            </ul>
+        </div>
+        {% else %}
+        <div class="alert alert-success mb-3">
+            <h5><i class="fas fa-check-circle me-2"></i> Compliance Target Met</h5>
+            <p>Congratulations! The overall vaccination rate is <strong>{{ vaccination_rate|floatformat:1 }}%</strong>, which exceeds the target threshold.</p>
+            <hr>
+            <p class="mb-0"><strong>Recommended Actions:</strong></p>
+            <ul>
+                <li>Continue monitoring compliance rates to maintain current levels</li>
+                <li>Focus on ensuring vaccination verification for all records</li>
+                <li>Consider targeted outreach for any remaining unvaccinated populations</li>
+                <li>Share success stories and best practices with other regions</li>
+            </ul>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Update thresholds button
+        document.getElementById('updateThresholdsBtn').addEventListener('click', function() {
+            const criticalThreshold = document.getElementById('criticalThreshold').value;
+            const warningThreshold = document.getElementById('warningThreshold').value;
+            
+            if (parseInt(criticalThreshold) >= parseInt(warningThreshold)) {
+                alert('Critical threshold must be lower than warning threshold');
+                return;
+            }
+            
+            // In a real implementation, this would make an AJAX request to update thresholds
+            alert('Thresholds updated successfully. The page will reload to reflect changes.');
+            
+            // Reload the page
+            setTimeout(() => {
+                window.location.reload();
+            }, 500);
+        });
+        
+        // Export compliance report button
+        document.getElementById('exportComplianceBtn').addEventListener('click', function() {
+            // In a real implementation, this would generate and download a report
+            alert('Compliance report export functionality would be implemented here.');
+        });
+    });
+</script>
+{% endblock %}

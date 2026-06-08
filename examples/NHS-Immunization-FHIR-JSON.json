@@ -1,0 +1,138 @@
+{
+  "resourceType": "Bundle",
+  "type": "searchset",
+  "entry": [
+    {
+      "resource": {
+        "resourceType": "Immunization",
+        "id": "4ff6ad4d-1427-4d04-a1af-f45d0de4c66b",
+        "status": "completed",
+        "vaccineCode": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "39114911000001105",
+              "display": "COVID-19 mRNA Vaccine Pfizer-BioNTech BNT162b2 30micrograms/0.3ml dose"
+            }
+          ]
+        },
+        "patient": {
+          "reference": "Patient/9000000009",
+          "display": "JOHN SMITH"
+        },
+        "occurrenceDateTime": "2021-01-15",
+        "primarySource": true,
+        "manufacturer": {
+          "display": "Pfizer Inc"
+        },
+        "lotNumber": "EL0725",
+        "site": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "368208006",
+              "display": "Left upper arm structure"
+            }
+          ]
+        },
+        "doseQuantity": {
+          "value": 30,
+          "unit": "micrograms/0.3ml",
+          "system": "http://unitsofmeasure.org",
+          "code": "ug"
+        },
+        "performer": [
+          {
+            "actor": {
+              "reference": "Organization/RX809",
+              "display": "NHS COVID-19 Vaccination Centre"
+            }
+          },
+          {
+            "actor": {
+              "reference": "Practitioner/2345678",
+              "display": "DR JANE DOE"
+            }
+          }
+        ],
+        "note": [
+          {
+            "text": "First dose of COVID-19 vaccine"
+          }
+        ],
+        "protocolApplied": [
+          {
+            "doseNumber": 1,
+            "series": "COVID-19 Vaccination Course"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Immunization",
+        "id": "78d3c2eb-009f-4527-a8ca-b09acc4507bb",
+        "status": "completed",
+        "vaccineCode": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "39114911000001105",
+              "display": "COVID-19 mRNA Vaccine Pfizer-BioNTech BNT162b2 30micrograms/0.3ml dose"
+            }
+          ]
+        },
+        "patient": {
+          "reference": "Patient/9000000009",
+          "display": "JOHN SMITH"
+        },
+        "occurrenceDateTime": "2021-04-07",
+        "primarySource": true,
+        "manufacturer": {
+          "display": "Pfizer Inc"
+        },
+        "lotNumber": "EL0732",
+        "site": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "368208006",
+              "display": "Left upper arm structure"
+            }
+          ]
+        },
+        "doseQuantity": {
+          "value": 30,
+          "unit": "micrograms/0.3ml",
+          "system": "http://unitsofmeasure.org",
+          "code": "ug"
+        },
+        "performer": [
+          {
+            "actor": {
+              "reference": "Organization/RX809",
+              "display": "NHS COVID-19 Vaccination Centre"
+            }
+          },
+          {
+            "actor": {
+              "reference": "Practitioner/2345678",
+              "display": "DR JANE DOE"
+            }
+          }
+        ],
+        "note": [
+          {
+            "text": "Second dose of COVID-19 vaccine"
+          }
+        ],
+        "protocolApplied": [
+          {
+            "doseNumber": 2,
+            "series": "COVID-19 Vaccination Course"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,211 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'public:home' %}">Home</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'public:vaccination_management' %}">Vaccination Management</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'public:vaccination_schedules' %}">Vaccination Schedules</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Add Schedule</li>
+                </ol>
+            </nav>
+            <h2 class="text-primary">
+                <i class="fas fa-calendar-plus me-2"></i>Schedule Vaccination
+                {% if family_member %}for {{ family_member.first_name }}{% endif %}
+            </h2>
+            <p class="text-muted">Schedule an upcoming vaccination for yourself or a family member.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Vaccination Schedule Details</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {% for error in form.non_field_errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        
+                        <div class="row mb-3">
+                            <label for="{{ form.family_member.id_for_label }}" class="col-md-3 col-form-label">Family Member</label>
+                            <div class="col-md-9">
+                                {{ form.family_member }}
+                                {% if form.family_member.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.family_member.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                {% if form.family_member.help_text %}
+                                    <small class="form-text text-muted">{{ form.family_member.help_text }}</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <label for="{{ form.vaccine_name.id_for_label }}" class="col-md-3 col-form-label">Vaccine Name</label>
+                            <div class="col-md-9">
+                                {{ form.vaccine_name }}
+                                {% if form.vaccine_name.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.vaccine_name.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                {% if form.vaccine_name.help_text %}
+                                    <small class="form-text text-muted">{{ form.vaccine_name.help_text }}</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <label for="{{ form.vaccine_type.id_for_label }}" class="col-md-3 col-form-label">Vaccine Type</label>
+                            <div class="col-md-9">
+                                {{ form.vaccine_type }}
+                                {% if form.vaccine_type.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.vaccine_type.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                {% if form.vaccine_type.help_text %}
+                                    <small class="form-text text-muted">{{ form.vaccine_type.help_text }}</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <label for="{{ form.scheduled_date.id_for_label }}" class="col-md-3 col-form-label">Scheduled Date</label>
+                            <div class="col-md-9">
+                                {{ form.scheduled_date }}
+                                {% if form.scheduled_date.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.scheduled_date.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                {% if form.scheduled_date.help_text %}
+                                    <small class="form-text text-muted">{{ form.scheduled_date.help_text }}</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <label for="{{ form.dose_number.id_for_label }}" class="col-md-3 col-form-label">Dose Number</label>
+                            <div class="col-md-9">
+                                {{ form.dose_number }}
+                                {% if form.dose_number.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.dose_number.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <label for="{{ form.notes.id_for_label }}" class="col-md-3 col-form-label">Notes</label>
+                            <div class="col-md-9">
+                                {{ form.notes }}
+                                {% if form.notes.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.notes.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-9 offset-md-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="create_reminder" id="create_reminder" checked>
+                                    <label class="form-check-label" for="create_reminder">
+                                        Create a reminder 2 days before the scheduled date
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-9 offset-md-3">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save me-2"></i>Save Schedule
+                                </button>
+                                <a href="{% url 'public:vaccination_schedules' %}" class="btn btn-secondary">
+                                    <i class="fas fa-times me-2"></i>Cancel
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Tips</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <h6><i class="fas fa-info-circle me-2"></i>Why Schedule Vaccinations?</h6>
+                        <p>Scheduling helps you:</p>
+                        <ul>
+                            <li>Keep track of upcoming vaccination appointments</li>
+                            <li>Plan ahead for multiple family members</li>
+                            <li>Receive reminders before scheduled dates</li>
+                            <li>Follow recommended vaccination schedules</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="alert alert-success">
+                        <h6><i class="fas fa-lightbulb me-2"></i>Scheduling Tips</h6>
+                        <ul>
+                            <li>Schedule all doses of multi-dose vaccines</li>
+                            <li>Check for appointment availability at your healthcare provider</li>
+                            <li>Consider creating reminders to ensure you don't miss appointments</li>
+                            <li>Add notes about any specific preparations needed</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Apply Bootstrap classes to form fields
+        const formControls = document.querySelectorAll('input, select, textarea');
+        formControls.forEach(function(control) {
+            if (!control.classList.contains('form-check-input')) {
+                control.classList.add('form-control');
+            }
+        });
+    });
+</script>
+{% endblock %}

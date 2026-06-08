@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+
+{% block title %}Generate Vaccination Certificate{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h1 class="display-4 mb-3">
+                <i class="fas fa-certificate text-primary me-2"></i>Generate Vaccination Certificate
+            </h1>
+            <p class="lead">Create an official vaccination certificate based on verified vaccination records.</p>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Certificate Generation</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        {% if target_user != request.user %}
+                        <div class="alert alert-info">
+                            <i class="fas fa-user me-2"></i>
+                            Generating certificate for: <strong>{{ target_user.full_name }}</strong>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="mb-4">
+                            <h6>Certificate Type</h6>
+                            <div class="d-flex flex-column gap-2">
+                                {% for choice in form.certificate_type %}
+                                <div class="form-check">
+                                    {{ choice.tag }}
+                                    <label class="form-check-label" for="{{ choice.id_for_label }}">
+                                        {{ choice.choice_label }}
+                                        {% if choice.choice_value == 'pdf' %}
+                                        <small class="text-muted">(PDF document for printing)</small>
+                                        {% elif choice.choice_value == 'qr' %}
+                                        <small class="text-muted">(QR code for scanning)</small>
+                                        {% else %}
+                                        <small class="text-muted">(Digital record in the system)</small>
+                                        {% endif %}
+                                    </label>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {{ form.certificate_type.errors }}
+                        </div>
+                        
+                        <div class="mb-4">
+                            <h6>Select Vaccination Records</h6>
+                            {{ form.records.errors }}
+                            <div class="alert alert-warning">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                Select at least one verified vaccination record to include in the certificate.
+                            </div>
+                            
+                            {% if verified_records %}
+                                <div class="d-flex flex-column gap-2 mt-3">
+                                    {% for record in form.records %}
+                                    <div class="form-check">
+                                        {{ record.tag }}
+                                        <label class="form-check-label" for="{{ record.id_for_label }}">
+                                            {{ record.choice_label }}
+                                        </label>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <div class="alert alert-danger">
+                                    <i class="fas fa-times-circle me-2"></i>
+                                    No verified vaccination records found. You need at least one verified record to generate a certificate.
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="d-flex justify-content-between mt-4">
+                            {% if request.user == target_user %}
+                            <a href="{% url 'vaccination:my_records' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Back to My Records
+                            </a>
+                            {% else %}
+                            <a href="{% url 'vaccination:vaccination_records' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Back to Records
+                            </a>
+                            {% endif %}
+                            
+                            <button type="submit" class="btn btn-primary" {% if not verified_records %}disabled{% endif %}>
+                                <i class="fas fa-certificate"></i> Generate Certificate
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Certificate Information</h5>
+                </div>
+                <div class="card-body">
+                    <p>Vaccination certificates provide official proof of vaccination status. These can be used for:</p>
+                    <ul>
+                        <li>Travel requirements</li>
+                        <li>Employment verification</li>
+                        <li>Access to public venues</li>
+                        <li>School or university requirements</li>
+                        <li>Healthcare settings</li>
+                    </ul>
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Note:</strong> Only verified vaccination records can be included in certificates.
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Certificate Types</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group">
+                        <li class="list-group-item">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1">PDF Certificate</h6>
+                                <i class="fas fa-file-pdf text-danger"></i>
+                            </div>
+                            <p class="mb-1">Downloadable document with official formatting, suitable for printing</p>
+                        </li>
+                        <li class="list-group-item">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1">QR Code</h6>
+                                <i class="fas fa-qrcode text-primary"></i>
+                            </div>
+                            <p class="mb-1">Scannable code containing vaccination information for digital verification</p>
+                        </li>
+                        <li class="list-group-item">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1">Digital Certificate</h6>
+                                <i class="fas fa-laptop-medical text-success"></i>
+                            </div>
+                            <p class="mb-1">Electronic record in the system that can be accessed and verified online</p>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

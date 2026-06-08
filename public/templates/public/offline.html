@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Offline - Pandemic Resilience System{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/mobile.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="offline-container">
+  <div class="offline-content">
+    <img src="{% static 'images/logo.png' %}" alt="Pandemic Resilience System Logo" class="offline-logo">
+    <h1>You're currently offline</h1>
+    <p>The Pandemic Resilience System is unable to connect to the internet. Some features may be limited.</p>
+    
+    <div class="offline-features">
+      <h2>Available offline:</h2>
+      <ul>
+        <li>View your saved vaccination records</li>
+        <li>Access your recent notifications</li>
+        <li>View cached documents</li>
+      </ul>
+    </div>
+    
+    <div class="offline-actions">
+      <button class="btn btn-primary" id="try-reconnect">Try Again</button>
+      <button class="btn btn-secondary" id="view-offline-data">View Available Data</button>
+    </div>
+    
+    <div class="offline-sync-status">
+      <p><span id="last-sync-time">No data</span></p>
+      <p id="pending-changes">No pending changes</p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/mobile.js' %}"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Try reconnect button
+    const tryReconnectBtn = document.getElementById('try-reconnect');
+    if (tryReconnectBtn) {
+      tryReconnectBtn.addEventListener('click', function() {
+        window.location.reload();
+      });
+    }
+    
+    // View offline data button
+    const viewOfflineDataBtn = document.getElementById('view-offline-data');
+    if (viewOfflineDataBtn) {
+      viewOfflineDataBtn.addEventListener('click', function() {
+        // Redirect to offline data page
+        window.location.href = '/offline-data';
+      });
+    }
+    
+    // Update last sync time
+    const lastSyncTimeEl = document.getElementById('last-sync-time');
+    if (lastSyncTimeEl && 'indexedDB' in window) {
+      // Open database to get last sync time
+      const request = indexedDB.open('PRSOfflineDB', 1);
+      
+      request.onsuccess = function(event) {
+        try {
+          const db = event.target.result;
+          if (!db.objectStoreNames.contains('syncInfo')) {
+            lastSyncTimeEl.textContent = 'Never synced';
+            return;
+          }
+          
+          const transaction = db.transaction(['syncInfo'], 'readonly');
+          const store = transaction.objectStore('syncInfo');
+          const getLastSync = store.get('lastSync');
+          
+          getLastSync.onsuccess = function() {
+            if (getLastSync.result) {
+              const lastSync = new Date(getLastSync.result.timestamp);
+              lastSyncTimeEl.textContent = `Last synced: ${lastSync.toLocaleString()}`;
+            } else {
+              lastSyncTimeEl.textContent = 'Never synced';
+            }
+          };
+        } catch (e) {
+          console.error('Error getting last sync time:', e);
+          lastSyncTimeEl.textContent = 'Sync information unavailable';
+        }
+      };
+      
+      request.onerror = function() {
+        lastSyncTimeEl.textContent = 'Sync information unavailable';
+      };
+    }
+    
+    // Check for pending changes
+    const pendingChangesEl = document.getElementById('pending-changes');
+    if (pendingChangesEl && 'indexedDB' in window) {
+      // Open database to count pending changes
+      const request = indexedDB.open('PRSOfflineDB', 1);
+      
+      request.onsuccess = function(event) {
+        try {
+          const db = event.target.result;
+          if (!db.objectStoreNames.contains('formData')) {
+            pendingChangesEl.textContent = 'No pending changes';
+            return;
+          }
+          
+          const transaction = db.transaction(['formData'], 'readonly');
+          const store = transaction.objectStore('formData');
+          const countRequest = store.count();
+          
+          countRequest.onsuccess = function() {
+            const count = countRequest.result;
+            if (count > 0) {
+              pendingChangesEl.textContent = `${count} pending change${count > 1 ? 's' : ''} to sync`;
+              pendingChangesEl.classList.add('has-changes');
+            } else {
+              pendingChangesEl.textContent = 'No pending changes';
+            }
+          };
+        } catch (e) {
+          console.error('Error counting pending changes:', e);
+          pendingChangesEl.textContent = 'Unable to check pending changes';
+        }
+      };
+      
+      request.onerror = function() {
+        pendingChangesEl.textContent = 'Unable to check pending changes';
+      };
+    }
+  });
+</script>
+{% endblock %}

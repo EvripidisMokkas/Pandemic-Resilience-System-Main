@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load public_extras %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'public:home' %}">Home</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'public:vaccination_management' %}">Vaccination Management</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">All Vaccination Records</li>
+                </ol>
+            </nav>
+            <h2 class="text-primary"><i class="fas fa-clipboard-list me-2"></i>All Vaccination Records</h2>
+            <p class="text-muted">View and manage vaccination records for all family members.</p>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <a href="{% url 'public:add_vaccination_record' %}" class="btn btn-primary">
+                        <i class="fas fa-plus-circle me-2"></i>Add New Vaccination Record
+                    </a>
+                    <a href="{% url 'public:vaccination_schedules' %}" class="btn btn-success">
+                        <i class="fas fa-calendar me-2"></i>View Vaccination Schedules
+                    </a>
+                    <a href="{% url 'public:vaccination_certificates' %}" class="btn btn-info">
+                        <i class="fas fa-certificate me-2"></i>View Certificates
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if family_members %}
+        {% for member in family_members %}
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">
+                                {{ member.first_name }} {{ member.last_name }}
+                                {% if member.is_minor %}
+                                    <span class="badge bg-info ms-2">Minor</span>
+                                {% endif %}
+                            </h5>
+                            <div>
+                                <a href="{% url 'public:add_vaccination_record_for_member' member.id %}" class="btn btn-sm btn-primary">
+                                    <i class="fas fa-plus-circle me-1"></i>Add Record
+                                </a>
+                                <a href="{% url 'public:add_vaccination_schedule_for_member' member.id %}" class="btn btn-sm btn-success">
+                                    <i class="fas fa-calendar-plus me-1"></i>Schedule Vaccination
+                                </a>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            {% with records=family_records|get_item:member %}
+                                {% if records %}
+                                    <div class="table-responsive">
+                                        <table class="table table-hover">
+                                            <thead>
+                                                <tr>
+                                                    <th>Vaccine</th>
+                                                    <th>Type</th>
+                                                    <th>Dose</th>
+                                                    <th>Date</th>
+                                                    <th>Administered By</th>
+                                                    <th>Verified</th>
+                                                    <th>Certificate</th>
+                                                    <th>Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for record in records %}
+                                                    <tr>
+                                                        <td>{{ record.vaccine_name }}</td>
+                                                        <td>{{ record.vaccine_type }}</td>
+                                                        <td>{{ record.dose_number }}</td>
+                                                        <td>{{ record.date_administered }}</td>
+                                                        <td>{{ record.administered_by }}</td>
+                                                        <td>
+                                                            {% if record.verified %}
+                                                                <span class="badge bg-success">Verified</span>
+                                                            {% else %}
+                                                                <span class="badge bg-warning">Pending</span>
+                                                            {% endif %}
+                                                        </td>
+                                                        <td>
+                                                            {% if record.certificate %}
+                                                                <a href="{% url 'public:certificate_detail' record.certificate.certificate_number %}" 
+                                                                   class="btn btn-sm btn-info">
+                                                                    <i class="fas fa-certificate"></i> View
+                                                                </a>
+                                                            {% elif record.verified %}
+                                                                <form method="post" action="{% url 'public:generate_certificate' %}" class="d-inline">
+                                                                    {% csrf_token %}
+                                                                    <input type="hidden" name="vaccination_record" value="{{ record.id }}">
+                                                                    <button type="submit" class="btn btn-sm btn-outline-info">
+                                                                        <i class="fas fa-plus-circle"></i> Generate
+                                                                    </button>
+                                                                </form>
+                                                            {% else %}
+                                                                <button class="btn btn-sm btn-outline-secondary" disabled>
+                                                                    <i class="fas fa-lock"></i> Unverified
+                                                                </button>
+                                                            {% endif %}
+                                                        </td>
+                                                        <td>
+                                                            <a href="{% url 'public:edit_vaccination_record' record.id %}" 
+                                                               class="btn btn-sm btn-primary">
+                                                                <i class="fas fa-edit"></i>
+                                                            </a>
+                                                            <a href="{% url 'public:delete_vaccination_record' record.id %}" 
+                                                               class="btn btn-sm btn-danger">
+                                                                <i class="fas fa-trash"></i>
+                                                            </a>
+                                                        </td>
+                                                    </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                {% else %}
+                                    <div class="alert alert-info">
+                                        No vaccination records found for {{ member.first_name }}.
+                                        <a href="{% url 'public:add_vaccination_record_for_member' member.id %}" class="alert-link">
+                                            Add a vaccination record
+                                        </a>
+                                    </div>
+                                {% endif %}
+                            {% endwith %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="row">
+            <div class="col-12">
+                <div class="alert alert-warning">
+                    No family members found. 
+                    <a href="{% url 'public:add_family_member' %}">Add a family member</a> to start tracking their vaccinations.
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Custom filter for dictionary lookup in templates
+    if (!window.template_filters) {
+        window.template_filters = {};
+    }
+    
+    window.template_filters.get_item = function(dictionary, key) {
+        return dictionary[key];
+    };
+</script>
+{% endblock %}

@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+
+{% block title %}Vaccine Management{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h1 class="display-4 mb-3">
+                <i class="fas fa-medkit text-primary me-2"></i>Vaccine Management
+            </h1>
+            <p class="lead">Manage vaccine definitions for the Pandemic Resilience System.</p>
+        </div>
+    </div>
+    
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-list me-2"></i>Vaccines</h5>
+                    {% if perms.vaccination.add_vaccine %}
+                    <a href="{% url 'vaccination:add_vaccine' %}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-plus"></i> Add Vaccine
+                    </a>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    {% if vaccines %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Manufacturer</th>
+                                    <th>Disease</th>
+                                    <th>Required Doses</th>
+                                    <th>Records</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for vaccine in vaccines %}
+                                <tr>
+                                    <td>{{ vaccine.name }}</td>
+                                    <td>{{ vaccine.manufacturer }}</td>
+                                    <td>{{ vaccine.disease }}</td>
+                                    <td>{{ vaccine.required_doses }}</td>
+                                    <td>
+                                        <span class="badge bg-primary">{{ vaccine.record_count }}</span>
+                                    </td>
+                                    <td>
+                                        {% if vaccine.is_active %}
+                                        <span class="badge bg-success">Active</span>
+                                        {% else %}
+                                        <span class="badge bg-danger">Inactive</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            {% if perms.vaccination.change_vaccine %}
+                                            <a href="{% url 'vaccination:edit_vaccine' vaccine.id %}" class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            {% endif %}
+                                            
+                                            {% if perms.vaccination.delete_vaccine %}
+                                            <a href="{% url 'vaccination:toggle_vaccine_status' vaccine.id %}" class="btn btn-sm {% if vaccine.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}">
+                                                {% if vaccine.is_active %}
+                                                <i class="fas fa-times"></i>
+                                                {% else %}
+                                                <i class="fas fa-check"></i>
+                                                {% endif %}
+                                            </a>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i> No vaccines defined yet. Add your first vaccine to get started.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>About Vaccine Management</h5>
+                </div>
+                <div class="card-body">
+                    <p>The Vaccine Management system allows administrators to:</p>
+                    <ul>
+                        <li>Define new vaccines that can be used in vaccination records</li>
+                        <li>Specify vaccine details such as manufacturer, disease, and required doses</li>
+                        <li>Set effectiveness periods for vaccines</li>
+                        <li>Manage the active status of vaccines</li>
+                    </ul>
+                    <p class="mb-0">
+                        <i class="fas fa-exclamation-triangle text-warning me-2"></i>
+                        <strong>Note:</strong> Vaccines with existing records cannot be deactivated.
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="fas fa-lightbulb me-2"></i>Tips for Vaccine Management</h5>
+                </div>
+                <div class="card-body">
+                    <ul>
+                        <li>Always include accurate information about required doses and days between doses</li>
+                        <li>The effectiveness period is used to determine if a vaccination certificate is still valid</li>
+                        <li>When a vaccine is updated, existing records will use the new settings</li>
+                        <li>Before adding a new vaccine, check if a similar vaccine already exists to avoid duplicates</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,158 @@
+{% extends "public/base.html" %}
+{% load static %}
+
+{% block public_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-bell"></i> My Stock Alerts</h2>
+    <div>
+        <a href="{% url 'public:item_locator' %}" class="btn btn-secondary mr-2">
+            <i class="fas fa-arrow-left"></i> Back to Locator
+        </a>
+        <a href="{% url 'public:create_stock_alert' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Create New Alert
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <ul class="nav nav-tabs mb-4" id="alertTabs" role="tablist">
+            <li class="nav-item">
+                <a class="nav-link active" id="active-tab" data-toggle="tab" href="#active" role="tab" aria-controls="active" aria-selected="true">
+                    Active Alerts ({{ active_alerts.count }})
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" id="other-tab" data-toggle="tab" href="#other" role="tab" aria-controls="other" aria-selected="false">
+                    Other Alerts ({{ other_alerts.count }})
+                </a>
+            </li>
+        </ul>
+        
+        <div class="tab-content" id="alertTabsContent">
+            <div class="tab-pane fade show active" id="active" role="tabpanel" aria-labelledby="active-tab">
+                {% if active_alerts %}
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead class="thead-dark">
+                                <tr>
+                                    <th>Item Type</th>
+                                    <th>Location</th>
+                                    <th>Radius</th>
+                                    <th>Min. Quantity</th>
+                                    <th>Created</th>
+                                    <th>Expires</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for alert in active_alerts %}
+                                <tr>
+                                    <td>{{ alert.get_item_type_display }}</td>
+                                    <td>{{ alert.preferred_location }}</td>
+                                    <td>{{ alert.radius_km }} km</td>
+                                    <td>{{ alert.min_quantity }}</td>
+                                    <td>{{ alert.created_at|date:"M d, Y" }}</td>
+                                    <td>{{ alert.expiration_date|date:"M d, Y" }}</td>
+                                    <td>
+                                        <a href="{% url 'public:delete_stock_alert' alert.id %}" class="btn btn-sm btn-danger">
+                                            <i class="fas fa-trash"></i> Delete
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> You don't have any active stock alerts.
+                        <a href="{% url 'public:create_stock_alert' %}" class="alert-link">Create your first stock alert</a>
+                    </div>
+                {% endif %}
+            </div>
+            
+            <div class="tab-pane fade" id="other" role="tabpanel" aria-labelledby="other-tab">
+                {% if other_alerts %}
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead class="thead-dark">
+                                <tr>
+                                    <th>Item Type</th>
+                                    <th>Location</th>
+                                    <th>Status</th>
+                                    <th>Created</th>
+                                    <th>Last Notified</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for alert in other_alerts %}
+                                <tr>
+                                    <td>{{ alert.get_item_type_display }}</td>
+                                    <td>{{ alert.preferred_location }}</td>
+                                    <td>
+                                        {% if alert.status == 'triggered' %}
+                                            <span class="badge badge-success">Triggered</span>
+                                        {% elif alert.status == 'expired' %}
+                                            <span class="badge badge-secondary">Expired</span>
+                                        {% elif alert.status == 'canceled' %}
+                                            <span class="badge badge-danger">Canceled</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ alert.created_at|date:"M d, Y" }}</td>
+                                    <td>
+                                        {% if alert.last_notified %}
+                                            {{ alert.last_notified|date:"M d, Y H:i" }}
+                                        {% else %}
+                                            <span class="text-muted">Never</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'public:delete_stock_alert' alert.id %}" class="btn btn-sm btn-danger">
+                                            <i class="fas fa-trash"></i> Delete
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> You don't have any triggered, expired, or canceled alerts.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mt-4">
+    <div class="card-header bg-info text-white">
+        <h4 class="mb-0"><i class="fas fa-info-circle"></i> About Stock Alerts</h4>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <h5>How Stock Alerts Work</h5>
+                <ol>
+                    <li>You create an alert for an item type and location</li>
+                    <li>Our system monitors inventory levels at stores in your specified area</li>
+                    <li>When an item becomes available in sufficient quantity, you receive a notification</li>
+                    <li>You can then reserve the item before stock runs out</li>
+                </ol>
+            </div>
+            <div class="col-md-6">
+                <h5>Alert Status Meanings</h5>
+                <ul>
+                    <li><strong>Active:</strong> Your alert is active and monitoring for stock</li>
+                    <li><strong>Triggered:</strong> Stock was found and you were notified</li>
+                    <li><strong>Expired:</strong> The alert reached its expiration date (7 days by default)</li>
+                    <li><strong>Canceled:</strong> The alert was canceled by you or an administrator</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

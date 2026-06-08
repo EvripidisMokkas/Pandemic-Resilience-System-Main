@@ -1,0 +1,297 @@
+{% extends 'merchant/base_merchant.html' %}
+{% load static %}
+
+{% block merchant_title %}Update Registration{% endblock %}
+
+{% block page_title %}Update Registration{% endblock %}
+{% block page_subtitle %}Provide the additional information requested to continue your registration process.{% endblock %}
+
+{% block merchant_content %}
+<div class="card merchant-card">
+    <div class="card-header bg-primary text-white">
+        <h5 class="card-title mb-0">
+            <i class="fas fa-edit me-2"></i> Additional Information Request
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="alert alert-info mb-4">
+            <div class="d-flex">
+                <div class="me-3">
+                    <i class="fas fa-info-circle fa-2x"></i>
+                </div>
+                <div>
+                    <h5 class="alert-heading">Additional Information Needed</h5>
+                    <p class="mb-0">{{ registration.additional_info_request }}</p>
+                </div>
+            </div>
+        </div>
+        
+        <form method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
+            {% csrf_token %}
+            
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h5 class="text-primary"><i class="fas fa-building me-2"></i> Business Information</h5>
+                    <hr>
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label for="{{ form.business_name.id_for_label }}" class="form-label">Business Name</label>
+                    {{ form.business_name }}
+                    {% if form.business_name.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.business_name.errors }}
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label for="{{ form.business_type.id_for_label }}" class="form-label">Business Type</label>
+                    {{ form.business_type }}
+                    {% if form.business_type.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.business_type.errors }}
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label for="{{ form.business_registration_number.id_for_label }}" class="form-label">Business Registration Number</label>
+                    {{ form.business_registration_number }}
+                    {% if form.business_registration_number.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.business_registration_number.errors }}
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label for="{{ form.tax_id.id_for_label }}" class="form-label">Tax ID</label>
+                    {{ form.tax_id }}
+                    {% if form.tax_id.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.tax_id.errors }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h5 class="text-primary"><i class="fas fa-phone me-2"></i> Contact Information</h5>
+                    <hr>
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label for="{{ form.contact_phone.id_for_label }}" class="form-label">Contact Phone</label>
+                    {{ form.contact_phone }}
+                    {% if form.contact_phone.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.contact_phone.errors }}
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label for="{{ form.contact_email.id_for_label }}" class="form-label">Contact Email</label>
+                    {{ form.contact_email }}
+                    {% if form.contact_email.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.contact_email.errors }}
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label for="{{ form.emergency_contact_name.id_for_label }}" class="form-label">Emergency Contact Name</label>
+                    {{ form.emergency_contact_name }}
+                    {% if form.emergency_contact_name.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.emergency_contact_name.errors }}
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label for="{{ form.emergency_contact_phone.id_for_label }}" class="form-label">Emergency Contact Phone</label>
+                    {{ form.emergency_contact_phone }}
+                    {% if form.emergency_contact_phone.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.emergency_contact_phone.errors }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h5 class="text-primary"><i class="fas fa-map-marker-alt me-2"></i> Business Address</h5>
+                    <hr>
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label for="{{ form.address_line1.id_for_label }}" class="form-label">Address Line 1</label>
+                    {{ form.address_line1 }}
+                    {% if form.address_line1.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.address_line1.errors }}
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label for="{{ form.address_line2.id_for_label }}" class="form-label">Address Line 2</label>
+                    {{ form.address_line2 }}
+                    {% if form.address_line2.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.address_line2.errors }}
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <label for="{{ form.city.id_for_label }}" class="form-label">City</label>
+                    {{ form.city }}
+                    {% if form.city.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.city.errors }}
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <label for="{{ form.state_province.id_for_label }}" class="form-label">State/Province</label>
+                    {{ form.state_province }}
+                    {% if form.state_province.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.state_province.errors }}
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <label for="{{ form.postal_code.id_for_label }}" class="form-label">Postal Code</label>
+                    {{ form.postal_code }}
+                    {% if form.postal_code.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.postal_code.errors }}
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-12 mb-3">
+                    <label for="{{ form.country.id_for_label }}" class="form-label">Country</label>
+                    {{ form.country }}
+                    {% if form.country.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.country.errors }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h5 class="text-primary"><i class="fas fa-file-upload me-2"></i> Updated Documents</h5>
+                    <hr>
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <label for="{{ form.business_license.id_for_label }}" class="form-label">Business License</label>
+                    {% if registration.business_license %}
+                    <p class="text-muted mb-2">Current document: {{ registration.business_license.name|slice:"33:" }}</p>
+                    {% endif %}
+                    {{ form.business_license }}
+                    <small class="form-text text-muted">Upload a new document only if you need to replace the current one.</small>
+                    {% if form.business_license.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.business_license.errors }}
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <label for="{{ form.tax_document.id_for_label }}" class="form-label">Tax Document</label>
+                    {% if registration.tax_document %}
+                    <p class="text-muted mb-2">Current document: {{ registration.tax_document.name|slice:"33:" }}</p>
+                    {% endif %}
+                    {{ form.tax_document }}
+                    <small class="form-text text-muted">Upload a new document only if you need to replace the current one.</small>
+                    {% if form.tax_document.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.tax_document.errors }}
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <label for="{{ form.identity_proof.id_for_label }}" class="form-label">Identity Proof</label>
+                    {% if registration.identity_proof %}
+                    <p class="text-muted mb-2">Current document: {{ registration.identity_proof.name|slice:"33:" }}</p>
+                    {% endif %}
+                    {{ form.identity_proof }}
+                    <small class="form-text text-muted">Upload a new document only if you need to replace the current one.</small>
+                    {% if form.identity_proof.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.identity_proof.errors }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h5 class="text-primary"><i class="fas fa-clipboard me-2"></i> Additional Information</h5>
+                    <hr>
+                </div>
+                
+                <div class="col-md-12 mb-3">
+                    <label for="{{ form.notes.id_for_label }}" class="form-label">Additional Notes</label>
+                    {{ form.notes }}
+                    <small class="form-text text-muted">Use this field to provide any additional information requested.</small>
+                    {% if form.notes.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.notes.errors }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-12 text-end">
+                    <a href="{% url 'merchant:registration_status' %}" class="btn btn-outline-secondary me-2">
+                        <i class="fas fa-arrow-left me-2"></i> Back to Status
+                    </a>
+                    <button type="submit" class="btn btn-primary merchant-action-btn">
+                        <i class="fas fa-paper-plane me-2"></i> Submit Updated Information
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block merchant_js %}
+<script>
+    // Form validation
+    (function() {
+        'use strict';
+        
+        // Fetch all forms we want to apply validation styles to
+        var forms = document.querySelectorAll('.needs-validation');
+        
+        // Loop over them and prevent submission
+        Array.prototype.slice.call(forms).forEach(function(form) {
+            form.addEventListener('submit', function(event) {
+                if (!form.checkValidity()) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                
+                form.classList.add('was-validated');
+            }, false);
+        });
+    })();
+</script>
+{% endblock %}

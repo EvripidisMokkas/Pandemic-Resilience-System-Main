@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'public:home' %}">Home</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'public:vaccination_management' %}">Vaccination Management</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Vaccination Reminders</li>
+                </ol>
+            </nav>
+            <h2 class="text-primary"><i class="fas fa-bell me-2"></i>Vaccination Reminders</h2>
+            <p class="text-muted">Manage reminders for upcoming vaccinations for you and your family members.</p>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <a href="{% url 'public:add_vaccination_reminder' %}" class="btn btn-primary">
+                        <i class="fas fa-plus-circle me-2"></i>Add New Reminder
+                    </a>
+                    <a href="{% url 'public:vaccination_schedules' %}" class="btn btn-success">
+                        <i class="fas fa-calendar-alt me-2"></i>View Vaccination Schedules
+                    </a>
+                    <a href="{% url 'public:vaccination_management' %}" class="btn btn-info">
+                        <i class="fas fa-home me-2"></i>Back to Vaccination Management
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scheduled Reminders -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-clock me-2"></i>Scheduled Reminders ({{ scheduled_reminders|length }})</h5>
+                </div>
+                <div class="card-body">
+                    {% if scheduled_reminders %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Family Member</th>
+                                        <th>Vaccine</th>
+                                        <th>Scheduled Date</th>
+                                        <th>Reminder Date</th>
+                                        <th>Method</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for reminder in scheduled_reminders %}
+                                        <tr>
+                                            <td>{{ reminder.family_member.first_name }} {{ reminder.family_member.last_name }}</td>
+                                            <td>{{ reminder.vaccination_schedule.vaccine_name }} (Dose {{ reminder.vaccination_schedule.dose_number }})</td>
+                                            <td>{{ reminder.vaccination_schedule.scheduled_date }}</td>
+                                            <td>
+                                                {{ reminder.reminder_date }}
+                                                {% if reminder.reminder_date|date:"Y-m-d" == today %}
+                                                    <span class="badge bg-danger">Today</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>{{ reminder.get_notification_method_display }}</td>
+                                            <td>
+                                                <a href="{% url 'public:edit_vaccination_reminder' reminder.id %}" class="btn btn-sm btn-primary">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                                <a href="{% url 'public:cancel_vaccination_reminder' reminder.id %}" class="btn btn-sm btn-warning">
+                                                    <i class="fas fa-ban"></i> Cancel
+                                                </a>
+                                                <a href="{% url 'public:delete_vaccination_reminder' reminder.id %}" class="btn btn-sm btn-danger">
+                                                    <i class="fas fa-trash"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info">
+                            No scheduled reminders found. 
+                            <a href="{% url 'public:add_vaccination_reminder' %}">Add a reminder</a> for an upcoming vaccination.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sent Reminders -->
+    {% if sent_reminders %}
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0"><i class="fas fa-check-circle me-2"></i>Sent Reminders ({{ sent_reminders|length }})</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Family Member</th>
+                                        <th>Vaccine</th>
+                                        <th>Scheduled Date</th>
+                                        <th>Reminder Date</th>
+                                        <th>Sent Date</th>
+                                        <th>Method</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for reminder in sent_reminders %}
+                                        <tr>
+                                            <td>{{ reminder.family_member.first_name }} {{ reminder.family_member.last_name }}</td>
+                                            <td>{{ reminder.vaccination_schedule.vaccine_name }} (Dose {{ reminder.vaccination_schedule.dose_number }})</td>
+                                            <td>{{ reminder.vaccination_schedule.scheduled_date }}</td>
+                                            <td>{{ reminder.reminder_date }}</td>
+                                            <td>{{ reminder.sent_date }}</td>
+                                            <td>{{ reminder.get_notification_method_display }}</td>
+                                            <td>
+                                                <a href="{% url 'public:delete_vaccination_reminder' reminder.id %}" class="btn btn-sm btn-danger">
+                                                    <i class="fas fa-trash"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Cancelled Reminders -->
+    {% if cancelled_reminders %}
+        <div class="row">
+            <div class="col-12">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-secondary text-white">
+                        <h5 class="mb-0"><i class="fas fa-ban me-2"></i>Cancelled Reminders ({{ cancelled_reminders|length }})</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Family Member</th>
+                                        <th>Vaccine</th>
+                                        <th>Scheduled Date</th>
+                                        <th>Reminder Date</th>
+                                        <th>Method</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for reminder in cancelled_reminders %}
+                                        <tr>
+                                            <td>{{ reminder.family_member.first_name }} {{ reminder.family_member.last_name }}</td>
+                                            <td>{{ reminder.vaccination_schedule.vaccine_name }} (Dose {{ reminder.vaccination_schedule.dose_number }})</td>
+                                            <td>{{ reminder.vaccination_schedule.scheduled_date }}</td>
+                                            <td>{{ reminder.reminder_date }}</td>
+                                            <td>{{ reminder.get_notification_method_display }}</td>
+                                            <td>
+                                                <a href="{% url 'public:delete_vaccination_reminder' reminder.id %}" class="btn btn-sm btn-danger">
+                                                    <i class="fas fa-trash"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

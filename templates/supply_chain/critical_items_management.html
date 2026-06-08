@@ -1,0 +1,194 @@
+{% extends 'base.html' %}
+
+{% block title %}Critical Items Management{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h1 class="display-4 mb-3">
+                <i class="fas fa-box-open text-primary me-2"></i>Critical Items Management
+            </h1>
+            <p class="lead">Define and categorize critical items for purchase limitations during pandemic.</p>
+        </div>
+    </div>
+    
+    <!-- Stats Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Total Categories</h5>
+                    <h2 class="display-4">{{ total_categories }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Total Items</h5>
+                    <h2 class="display-4">{{ total_items }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-dark shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Active Items</h5>
+                    <h2 class="display-4">{{ active_items }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-danger text-white shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">High Priority</h5>
+                    <h2 class="display-4">{{ high_priority_items }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Categories Section -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-tags me-2"></i>Categories</h5>
+                    <a href="{% url 'supply_chain:add_category' %}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-plus"></i> Add Category
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if categories %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Description</th>
+                                    <th>Priority Level</th>
+                                    <th>Items Count</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for category in categories %}
+                                <tr>
+                                    <td>{{ category.name }}</td>
+                                    <td>{{ category.description|truncatechars:50 }}</td>
+                                    <td>
+                                        <div class="progress" style="height: 20px;">
+                                            {% with width=category.priority_level|mul:10 %}
+                                            <div class="progress-bar 
+                                                {% if category.priority_level <= 3 %}bg-success
+                                                {% elif category.priority_level <= 6 %}bg-warning
+                                                {% else %}bg-danger{% endif %}" 
+                                                role="progressbar" style="width: {{ width }}%;" 
+                                                aria-valuenow="{{ category.priority_level }}" 
+                                                aria-valuemin="0" aria-valuemax="10">
+                                                {{ category.priority_level }} / 10
+                                            </div>
+                                            {% endwith %}
+                                        </div>
+                                    </td>
+                                    <td>{{ category.items.count }}</td>
+                                    <td>
+                                        <a href="{% url 'supply_chain:edit_category' category.id %}" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-edit"></i> Edit
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i> No categories defined yet. Add your first category.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Critical Items Section -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-box me-2"></i>Critical Items</h5>
+                    <a href="{% url 'supply_chain:add_item' %}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-plus"></i> Add Item
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if items %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Image</th>
+                                    <th>Name</th>
+                                    <th>Category</th>
+                                    <th>SKU</th>
+                                    <th>Unit</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in items %}
+                                <tr>
+                                    <td>
+                                        {% if item.image %}
+                                        <img src="{{ item.image.url }}" class="img-thumbnail" style="max-width: 50px;">
+                                        {% else %}
+                                        <i class="fas fa-box text-muted fa-2x"></i>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ item.name }}</td>
+                                    <td>
+                                        <span class="badge 
+                                            {% if item.category.priority_level <= 3 %}bg-success
+                                            {% elif item.category.priority_level <= 6 %}bg-warning
+                                            {% else %}bg-danger{% endif %}">
+                                            {{ item.category.name }}
+                                        </span>
+                                    </td>
+                                    <td><code>{{ item.sku }}</code></td>
+                                    <td>{{ item.unit_of_measure }}</td>
+                                    <td>
+                                        {% if item.is_active %}
+                                        <span class="badge bg-success">Active</span>
+                                        {% else %}
+                                        <span class="badge bg-danger">Inactive</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <a href="{% url 'supply_chain:edit_item' item.id %}" class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-edit"></i> Edit
+                                            </a>
+                                            <a href="{% url 'supply_chain:add_purchase_limit' %}?item={{ item.id }}" class="btn btn-sm btn-outline-warning">
+                                                <i class="fas fa-ban"></i> Set Limits
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i> No critical items defined yet. Add your first item.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

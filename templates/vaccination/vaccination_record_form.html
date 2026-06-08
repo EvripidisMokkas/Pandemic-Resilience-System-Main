@@ -1,0 +1,205 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if is_add %}Add{% else %}Edit{% endif %} Vaccination Record{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h1 class="display-4 mb-3">
+                <i class="fas fa-syringe text-primary me-2"></i>{% if is_add %}Add{% else %}Edit{% endif %} Vaccination Record
+            </h1>
+            <p class="lead">{% if is_add %}Create a new vaccination record{% else %}Update vaccination record information{% endif %} in the Pandemic Resilience System.</p>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Record Information</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <!-- User Information -->
+                        <div class="mb-3">
+                            <label for="{{ form.user.id_for_label }}" class="form-label">User</label>
+                            {{ form.user.errors }}
+                            {{ form.user }}
+                            <div class="form-text">Select the user receiving the vaccination</div>
+                        </div>
+                        
+                        <!-- Vaccine Information -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="{{ form.vaccine.id_for_label }}" class="form-label">Vaccine</label>
+                                {{ form.vaccine.errors }}
+                                {{ form.vaccine }}
+                                <div class="form-text">Select the administered vaccine</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.dose_number.id_for_label }}" class="form-label">Dose Number</label>
+                                {{ form.dose_number.errors }}
+                                {{ form.dose_number }}
+                                <div class="form-text">Dose number (e.g., 1 for first dose)</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Administration Details -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="{{ form.date_administered.id_for_label }}" class="form-label">Date Administered</label>
+                                {{ form.date_administered.errors }}
+                                {{ form.date_administered }}
+                                <div class="form-text">Date when the vaccine was administered</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.provider.id_for_label }}" class="form-label">Provider</label>
+                                {{ form.provider.errors }}
+                                {{ form.provider }}
+                                <div class="form-text">Healthcare provider who administered the vaccine</div>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="{{ form.location_administered.id_for_label }}" class="form-label">Location</label>
+                                {{ form.location_administered.errors }}
+                                {{ form.location_administered }}
+                                <div class="form-text">Location where vaccine was administered (e.g., hospital name)</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.lot_number.id_for_label }}" class="form-label">Lot Number</label>
+                                {{ form.lot_number.errors }}
+                                {{ form.lot_number }}
+                                <div class="form-text">Vaccine lot or batch number</div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.expiration_date.id_for_label }}" class="form-label">Expiration Date</label>
+                            {{ form.expiration_date.errors }}
+                            {{ form.expiration_date }}
+                            <div class="form-text">Expiration date of the vaccine (if known)</div>
+                        </div>
+                        
+                        <!-- Record Type and Certificate -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="{{ form.record_type.id_for_label }}" class="form-label">Record Type</label>
+                                {{ form.record_type.errors }}
+                                {{ form.record_type }}
+                                <div class="form-text">Source or format of this vaccination record</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.certificate_file.id_for_label }}" class="form-label">Certificate File</label>
+                                {{ form.certificate_file.errors }}
+                                {{ form.certificate_file }}
+                                <div class="form-text">Upload an image or PDF of the vaccination certificate (optional)</div>
+                            </div>
+                        </div>
+                        
+                        <!-- International Information -->
+                        <div class="mb-3 form-check">
+                            {{ form.is_international }}
+                            <label class="form-check-label" for="{{ form.is_international.id_for_label }}">
+                                International Certificate
+                            </label>
+                            <div class="form-text">Check if this is an international vaccination certificate</div>
+                        </div>
+                        
+                        <div class="row mb-3 international-fields" style="display: none;">
+                            <div class="col-md-6">
+                                <label for="{{ form.country_of_origin.id_for_label }}" class="form-label">Country of Origin</label>
+                                {{ form.country_of_origin.errors }}
+                                {{ form.country_of_origin }}
+                                <div class="form-text">Country where the vaccination was administered</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.international_certificate_id.id_for_label }}" class="form-label">International Certificate ID</label>
+                                {{ form.international_certificate_id.errors }}
+                                {{ form.international_certificate_id }}
+                                <div class="form-text">Certificate ID used in the country of origin</div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between mt-4">
+                            <a href="{% url 'vaccination:vaccination_records' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Back to Records
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> {% if is_add %}Add{% else %}Update{% endif %} Record
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Guidelines</h5>
+                </div>
+                <div class="card-body">
+                    <p>Keep these points in mind when adding vaccination records:</p>
+                    <ul>
+                        <li>Ensure all mandatory fields are completed accurately</li>
+                        <li>Double-check the dose number matches the vaccine requirements</li>
+                        <li>Lot number and provider information help with verification</li>
+                        <li>Upload a certificate file whenever possible to facilitate verification</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Verification Process</h5>
+                </div>
+                <div class="card-body">
+                    <p>Records added by regular users require verification by a government official before they can be used for certificates.</p>
+                    
+                    <p>Government officials can create pre-verified records.</p>
+                    
+                    {% if is_add and perms.vaccination.can_verify_records %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Note:</strong> As a government official, records you create will be automatically verified.
+                    </div>
+                    {% endif %}
+                    
+                    {% if not is_add and record and not record.is_verified %}
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>Warning:</strong> This record is not yet verified. Changes to critical information will require re-verification.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Toggle international fields visibility
+        const internationalCheckbox = document.getElementById('{{ form.is_international.id_for_label }}');
+        const internationalFields = document.querySelector('.international-fields');
+        
+        function toggleInternationalFields() {
+            if (internationalCheckbox.checked) {
+                internationalFields.style.display = 'flex';
+            } else {
+                internationalFields.style.display = 'none';
+            }
+        }
+        
+        internationalCheckbox.addEventListener('change', toggleInternationalFields);
+        toggleInternationalFields(); // Initialize on page load
+    });
+</script>
+{% endblock %}

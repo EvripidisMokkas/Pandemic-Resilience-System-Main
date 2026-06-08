@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h1 class="display-4 mb-3">
+                <i class="fas fa-box text-primary me-2"></i>{{ title }}
+            </h1>
+            {% if item %}
+            <p class="lead">Update information for item: {{ item.name }}</p>
+            {% else %}
+            <p class="lead">Create a new critical item for pandemic management.</p>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Item Information</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="{{ form.name.id_for_label }}" class="form-label">Item Name</label>
+                                {{ form.name.errors }}
+                                {{ form.name }}
+                                <div class="form-text">Enter a descriptive name for this item</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.category.id_for_label }}" class="form-label">Category</label>
+                                {{ form.category.errors }}
+                                {{ form.category }}
+                                <div class="form-text">Select the category this item belongs to</div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.description.id_for_label }}" class="form-label">Description</label>
+                            {{ form.description.errors }}
+                            {{ form.description }}
+                            <div class="form-text">Provide details about this critical item</div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="{{ form.sku.id_for_label }}" class="form-label">SKU (Stock Keeping Unit)</label>
+                                {{ form.sku.errors }}
+                                {{ form.sku }}
+                                <div class="form-text">Unique identifier for this item</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.unit_of_measure.id_for_label }}" class="form-label">Unit of Measure</label>
+                                {{ form.unit_of_measure.errors }}
+                                {{ form.unit_of_measure }}
+                                <div class="form-text">How this item is measured (e.g., item, box, kg, liter)</div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.image.id_for_label }}" class="form-label">Item Image</label>
+                            {{ form.image.errors }}
+                            {{ form.image }}
+                            <div class="form-text">Upload an image of this item (optional)</div>
+                            {% if item.image %}
+                            <div class="mt-2">
+                                <p>Current image:</p>
+                                <img src="{{ item.image.url }}" class="img-thumbnail" style="max-width: 200px;">
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3 form-check">
+                            {{ form.is_active }}
+                            <label class="form-check-label" for="{{ form.is_active.id_for_label }}">
+                                Active Item
+                            </label>
+                            <div class="form-text">Uncheck to temporarily disable this item</div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between mt-4">
+                            <a href="{% url 'supply_chain:critical_items_management' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Back
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> {% if item %}Update{% else %}Create{% endif %} Item
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Critical Item Guidelines</h5>
+                </div>
+                <div class="card-body">
+                    <p>Critical items during a pandemic are products that:</p>
+                    <ul>
+                        <li>Are essential for public health and safety</li>
+                        <li>May experience supply shortages</li>
+                        <li>Require fair distribution</li>
+                        <li>Need monitoring to prevent hoarding</li>
+                    </ul>
+                    <p class="small text-muted">Examples: face masks, hand sanitizer, essential medications, basic food items</p>
+                </div>
+            </div>
+            
+            {% if item %}
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Item Details</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Created:</strong> {{ item.created_at|date:"M d, Y H:i" }}</p>
+                    <p><strong>Last Updated:</strong> {{ item.updated_at|date:"M d, Y H:i" }}</p>
+                    
+                    <div class="mt-3">
+                        <h6>Purchase Limits:</h6>
+                        {% with limits=item.purchase_limits.all %}
+                        {% if limits %}
+                        <ul class="list-group">
+                            {% for limit in limits %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                {{ limit.quantity_limit }} per {{ limit.period }}
+                                <a href="{% url 'supply_chain:edit_purchase_limit' limit.id %}" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                        {% else %}
+                        <p class="text-muted">No purchase limits set for this item.</p>
+                        <a href="{% url 'supply_chain:add_purchase_limit' %}?item={{ item.id }}" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-plus"></i> Add Limit
+                        </a>
+                        {% endif %}
+                        {% endwith %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

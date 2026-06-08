@@ -1,0 +1,20 @@
+[run]
+source = 
+    integration
+    api
+    public
+    sdk
+omit =
+    */migrations/*
+    */tests/*
+    */venv/*
+    */static/*
+
+[report]
+exclude_lines =
+    pragma: no cover
+    def __repr__
+    raise NotImplementedError
+    if __name__ == .__main__.:
+    pass
+    raise ImportError

@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Certificate Verification Result{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'public:home' %}">Home</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'public:vaccination_management' %}">Vaccination Management</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'public:verify_certificate' %}">Verify Certificate</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Verification Result</li>
+                </ol>
+            </nav>
+            <h2 class="text-primary"><i class="fas fa-shield-alt me-2"></i>Certificate Verification Result</h2>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            {% if verification.is_valid %}
+                <div class="card shadow-sm border-success mb-4">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0"><i class="fas fa-check-circle me-2"></i>Valid Certificate</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-success">
+                            <h5 class="alert-heading">Certificate Verified Successfully!</h5>
+                            <p>This vaccination certificate has been verified as authentic and valid.</p>
+                            <p class="mb-0">Verification ID: <strong>{{ verification.verification_id }}</strong></p>
+                        </div>
+                        
+                        <h5 class="mt-4 mb-3">Certificate Details</h5>
+                        <div class="table-responsive">
+                            <table class="table table-bordered">
+                                <tbody>
+                                    <tr>
+                                        <th style="width: 35%">Certificate Number</th>
+                                        <td>{{ certificate.certificate_number }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Issue Date</th>
+                                        <td>{{ certificate.issue_date }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Expiry Date</th>
+                                        <td>{{ certificate.expiry_date }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Status</th>
+                                        <td><span class="badge bg-success">{{ certificate.get_status_display }}</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <h5 class="mt-4 mb-3">Vaccination Details</h5>
+                        <div class="table-responsive">
+                            <table class="table table-bordered">
+                                <tbody>
+                                    <tr>
+                                        <th style="width: 35%">Vaccine Name</th>
+                                        <td>{{ certificate.vaccination_record.vaccine_name }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Vaccine Type</th>
+                                        <td>{{ certificate.vaccination_record.vaccine_type }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Dose Number</th>
+                                        <td>{{ certificate.vaccination_record.dose_number }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Date Administered</th>
+                                        <td>{{ certificate.vaccination_record.date_administered }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Administered By</th>
+                                        <td>{{ certificate.vaccination_record.administered_by }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div class="mt-4 text-center">
+                            <p>This verification was performed on {{ verification.verification_date }} from IP address {{ verification.ip_address }}.</p>
+                            <a href="{% url 'public:verify_certificate' %}" class="btn btn-primary">
+                                <i class="fas fa-search me-2"></i>Verify Another Certificate
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <div class="card shadow-sm border-danger mb-4">
+                    <div class="card-header bg-danger text-white">
+                        <h5 class="mb-0"><i class="fas fa-times-circle me-2"></i>Invalid Certificate</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-danger">
+                            <h5 class="alert-heading">Certificate Verification Failed!</h5>
+                            <p>The certificate could not be verified due to the following reason:</p>
+                            <p class="mb-0"><strong>{{ verification.failure_reason }}</strong></p>
+                        </div>
+                        
+                        {% if certificate %}
+                            <div class="alert alert-warning mt-4">
+                                <h5 class="alert-heading">Certificate Information</h5>
+                                <p>We found a certificate with the provided details, but it could not be verified.</p>
+                                <ul class="mb-0">
+                                    <li>Certificate Number: {{ certificate.certificate_number }}</li>
+                                    <li>Status: <span class="badge bg-{{ certificate.status|yesno:'danger,warning' }}">{{ certificate.get_status_display }}</span></li>
+                                    {% if certificate.status == 'revoked' %}
+                                        <li>Revocation Date: {{ certificate.revocation_date }}</li>
+                                        <li>Revocation Reason: {{ certificate.revocation_reason }}</li>
+                                    {% endif %}
+                                </ul>
+                            </div>
+                        {% endif %}
+                        
+                        <div class="mt-4 text-center">
+                            <p>This verification attempt was recorded on {{ verification.verification_date }} from IP address {{ verification.ip_address }}.</p>
+                            <div class="d-flex justify-content-center gap-2">
+                                <a href="{% url 'public:verify_certificate' %}" class="btn btn-primary">
+                                    <i class="fas fa-search me-2"></i>Try Again
+                                </a>
+                                <a href="{% url 'public:contact' %}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-question-circle me-2"></i>Get Help
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

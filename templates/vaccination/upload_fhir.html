@@ -1,0 +1,226 @@
+{% extends 'base.html' %}
+
+{% block title %}Upload FHIR Vaccination Record{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h1 class="display-4 mb-3">
+                <i class="fas fa-file-medical text-primary me-2"></i>Upload FHIR Vaccination Record
+            </h1>
+            <p class="lead">Import vaccination records from FHIR-compliant healthcare systems.</p>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">FHIR Record Import</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <!-- User Information -->
+                        <div class="mb-3">
+                            <label for="{{ form.user.id_for_label }}" class="form-label">User</label>
+                            {{ form.user.errors }}
+                            {{ form.user }}
+                            <div class="form-text">Select the user this vaccination record belongs to</div>
+                        </div>
+                        
+                        <!-- Vaccine Information -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="{{ form.vaccine.id_for_label }}" class="form-label">Vaccine</label>
+                                {{ form.vaccine.errors }}
+                                {{ form.vaccine }}
+                                <div class="form-text">Select the administered vaccine</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.dose_number.id_for_label }}" class="form-label">Dose Number</label>
+                                {{ form.dose_number.errors }}
+                                {{ form.dose_number }}
+                                <div class="form-text">Dose number (e.g., 1 for first dose)</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Administration Details -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="{{ form.date_administered.id_for_label }}" class="form-label">Date Administered</label>
+                                {{ form.date_administered.errors }}
+                                {{ form.date_administered }}
+                                <div class="form-text">Date when the vaccine was administered</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.provider.id_for_label }}" class="form-label">Provider</label>
+                                {{ form.provider.errors }}
+                                {{ form.provider }}
+                                <div class="form-text">Healthcare provider who administered the vaccine</div>
+                            </div>
+                        </div>
+                        
+                        <!-- FHIR Data -->
+                        <div class="mb-3">
+                            <label for="{{ form.fhir_format.id_for_label }}" class="form-label">FHIR Format</label>
+                            {{ form.fhir_format.errors }}
+                            {{ form.fhir_format }}
+                            <div class="form-text">Format of the FHIR data</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.fhir_file.id_for_label }}" class="form-label">FHIR File</label>
+                            {{ form.fhir_file.errors }}
+                            {{ form.fhir_file }}
+                            <div class="form-text">Upload a FHIR file in JSON or XML format</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.fhir_data.id_for_label }}" class="form-label">FHIR Data</label>
+                            {{ form.fhir_data.errors }}
+                            {{ form.fhir_data }}
+                            <div class="form-text">Or paste FHIR data directly (JSON or XML)</div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between mt-4">
+                            <a href="{% url 'vaccination:dashboard' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Back to Dashboard
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-upload"></i> Import FHIR Record
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">About FHIR Integration</h5>
+                </div>
+                <div class="card-body">
+                    <p>FHIR (Fast Healthcare Interoperability Resources) is a standard for exchanging healthcare information electronically.</p>
+                    <p>Benefits of FHIR integration:</p>
+                    <ul>
+                        <li>Interoperability with healthcare systems</li>
+                        <li>Standardized data format</li>
+                        <li>Enhanced data accuracy</li>
+                        <li>Reduced manual data entry</li>
+                        <li>Support for international vaccination records</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">FHIR Import Instructions</h5>
+                </div>
+                <div class="card-body">
+                    <p>To import a FHIR vaccination record:</p>
+                    <ol>
+                        <li>Select the user who received the vaccination</li>
+                        <li>Choose the vaccine from the dropdown</li>
+                        <li>Enter the dose number and administration date</li>
+                        <li>Select the FHIR format (JSON or XML)</li>
+                        <li>Either upload a FHIR file OR paste the FHIR data</li>
+                    </ol>
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Note:</strong> FHIR records imported by government officials are automatically verified.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- FHIR Sample -->
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Sample FHIR Immunization Resource (JSON)</h5>
+                </div>
+                <div class="card-body">
+                    <pre class="bg-light p-3 rounded" style="overflow-x: auto; font-size: 0.8rem;">
+{
+  "resourceType": "Bundle",
+  "type": "collection",
+  "entry": [
+    {
+      "resource": {
+        "resourceType": "Immunization",
+        "status": "completed",
+        "vaccineCode": {
+          "coding": [
+            {
+              "system": "http://hl7.org/fhir/sid/cvx",
+              "code": "208",
+              "display": "COVID-19, mRNA, LNP-S, PF, 30 mcg/0.3 mL dose"
+            }
+          ]
+        },
+        "patient": {
+          "reference": "Patient/123456"
+        },
+        "occurrenceDateTime": "2021-04-15",
+        "manufacturer": {
+          "display": "Pfizer-BioNTech"
+        },
+        "lotNumber": "EL0725",
+        "performer": [
+          {
+            "actor": {
+              "display": "Metro Hospital"
+            }
+          }
+        ],
+        "protocolApplied": [
+          {
+            "doseNumberPositiveInt": 1,
+            "seriesDosesPositiveInt": 2
+          }
+        ]
+      }
+    }
+  ]
+}
+                    </pre>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Toggle between file upload and direct data entry
+        const fhirFile = document.getElementById('{{ form.fhir_file.id_for_label }}');
+        const fhirData = document.getElementById('{{ form.fhir_data.id_for_label }}');
+        
+        fhirFile.addEventListener('change', function() {
+            if (this.files.length > 0) {
+                fhirData.disabled = true;
+                fhirData.placeholder = 'Using uploaded file instead...';
+            } else {
+                fhirData.disabled = false;
+                fhirData.placeholder = '';
+            }
+        });
+        
+        fhirData.addEventListener('input', function() {
+            if (this.value.trim() !== '') {
+                fhirFile.disabled = true;
+            } else {
+                fhirFile.disabled = false;
+            }
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,154 @@
+{% extends "public/base.html" %}
+{% load static %}
+
+{% block public_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-search-location"></i> Search Results</h2>
+    <a href="{% url 'public:item_locator' %}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Back to Locator
+    </a>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header bg-info text-white">
+        <h4 class="mb-0"><i class="fas fa-filter"></i> Search Criteria</h4>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-4">
+                <p><strong>Item Type:</strong> {{ form.item_type.value }}</p>
+            </div>
+            <div class="col-md-4">
+                <p><strong>Location:</strong> {{ search.search_location }}</p>
+            </div>
+            <div class="col-md-4">
+                <p><strong>Radius:</strong> {{ search.radius_km }} km</p>
+            </div>
+        </div>
+        <form method="post" action="{% url 'public:item_search' %}" class="mt-3">
+            {% csrf_token %}
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label for="id_item_type">Item Type</label>
+                        {{ form.item_type }}
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label for="id_search_location">Your Location</label>
+                        {{ form.search_location }}
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label for="id_radius_km">Search Radius (km)</label>
+                        {{ form.radius_km }}
+                    </div>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-sync"></i> Update Search
+            </button>
+        </form>
+    </div>
+</div>
+
+{% if items_by_location %}
+    <h3 class="mb-3">Found {{ search.results_count }} items at {{ items_by_location|length }} locations</h3>
+    
+    {% for location, items in items_by_location.items %}
+        <div class="card mb-4 shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">{{ location.name }}</h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-5">
+                        <p><strong>Address:</strong> {{ location.address }}</p>
+                        <p><strong>Phone:</strong> {{ location.phone_number }}</p>
+                        <p><strong>Hours:</strong> {{ location.business_hours }}</p>
+                        <p>
+                            <strong>Distance:</strong> 
+                            <span class="badge badge-info">Approximately {{ location.distance|default:"Unknown" }} km away</span>
+                        </p>
+                    </div>
+                    <div class="col-md-7">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Item</th>
+                                        <th>Price</th>
+                                        <th>Stock</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in items %}
+                                        <tr>
+                                            <td>{{ item.name }}</td>
+                                            <td>${{ item.price }}</td>
+                                            <td>
+                                                {% if item.current_stock > 10 %}
+                                                    <span class="badge badge-success">In Stock ({{ item.current_stock }})</span>
+                                                {% elif item.current_stock > 0 %}
+                                                    <span class="badge badge-warning">Limited Stock ({{ item.current_stock }})</span>
+                                                {% else %}
+                                                    <span class="badge badge-danger">Out of Stock</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <a href="{% url 'public:item_detail' item.id %}" class="btn btn-sm btn-info">
+                                                    <i class="fas fa-info-circle"></i> Details
+                                                </a>
+                                                {% if item.current_stock > 0 %}
+                                                    <a href="{% url 'public:reserve_item' item.id location.id %}" class="btn btn-sm btn-success">
+                                                        <i class="fas fa-clipboard-check"></i> Reserve
+                                                    </a>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+
+{% else %}
+    <div class="alert alert-info">
+        <h4 class="alert-heading"><i class="fas fa-info-circle"></i> No Items Found</h4>
+        <p>No critical items matching your search criteria were found within the specified radius.</p>
+        <hr>
+        <p class="mb-0">Try expanding your search radius or selecting a different item type.</p>
+    </div>
+    
+    <div class="card mb-4">
+        <div class="card-header bg-warning text-white">
+            <h4 class="mb-0"><i class="fas fa-bell"></i> Create Stock Alert</h4>
+        </div>
+        <div class="card-body">
+            <p>Want to be notified when {{ form.item_type.value }} becomes available near {{ search.search_location }}?</p>
+            <a href="{% url 'public:create_stock_alert' %}" class="btn btn-warning">
+                <i class="fas fa-bell"></i> Create Stock Alert
+            </a>
+        </div>
+    </div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Add Bootstrap classes to form fields
+    $(document).ready(function() {
+        $('#id_item_type').addClass('form-control');
+        $('#id_search_location').addClass('form-control');
+        $('#id_radius_km').addClass('form-control');
+    });
+</script>
+{% endblock %}

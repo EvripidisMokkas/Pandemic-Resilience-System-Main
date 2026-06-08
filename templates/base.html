@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Pandemic Resilience System - Managing pandemic response">
+    <meta name="theme-color" content="#0275d8">
+    <title>{% block title %}Pandemic Resilience System{% endblock %}</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css?family=Lato" rel="stylesheet">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.7.0/dist/chart.min.js"></script>
+    
+    <style>
+        :root {
+            --primary-color: #0275d8;
+            --secondary-color: #6c757d;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --info-color: #17a2b8;
+        }
+        
+        body {
+            font-family: 'Lato', sans-serif;
+            padding-bottom: 60px; /* Space for fixed footer */
+        }
+        
+        /* Improved accessibility focus indicators */
+        a:focus, button:focus, input:focus, textarea:focus, select:focus {
+            outline: 2px solid var(--primary-color);
+            outline-offset: 2px;
+        }
+        
+        /* Notifications dropdown */
+        .dropdown-menu-notifications {
+            width: 320px;
+            padding: 0;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .notification-header {
+            padding: 0.5rem 1rem;
+            background-color: var(--primary-color);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .notification-item {
+            border-bottom: 1px solid #eee;
+            padding: 0.75rem 1rem;
+        }
+        
+        .notification-item.unread {
+            background-color: rgba(2, 117, 216, 0.1);
+        }
+        
+        .notification-item .time {
+            font-size: 0.8rem;
+            color: #6c757d;
+        }
+        
+        /* Mobile optimizations */
+        @media (max-width: 767.98px) {
+            .navbar .dropdown-menu {
+                position: absolute;
+            }
+            
+            .card-mobile-full {
+                margin-left: -15px;
+                margin-right: -15px;
+                border-radius: 0;
+            }
+        }
+    </style>
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'dashboard:home' %}">
+                <i class="fas fa-shield-virus"></i> PRS
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <!-- Dashboard - available to all authenticated users -->
+                    {% if user.is_authenticated %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="dashboardDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-chart-line"></i> Dashboard
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li>
+                                <a class="dropdown-item" href="{% url 'dashboard:home' %}">
+                                    <i class="fas fa-tachometer-alt"></i> Standard Dashboard
+                                </a>
+                            </li>
+                            {% if permissions.can_access_reports %}
+                            <li>
+                                <a class="dropdown-item" href="{% url 'government:advanced_dashboard' %}">
+                                    <i class="fas fa-chart-bar"></i> Advanced Analytics
+                                </a>
+                            </li>
+                            {% endif %}
+                            
+                            <!-- Supply Chain Management Links -->
+                            {% if permissions.can_manage_critical_items %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item" href="{% url 'government:critical_items_management' %}">
+                                    <i class="fas fa-boxes"></i> Critical Items
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="{% url 'government:purchase_limit_management' %}">
+                                    <i class="fas fa-shopping-cart"></i> Purchase Limits
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="{% url 'government:inventory_tracking' %}">
+                                    <i class="fas fa-warehouse"></i> Inventory Tracking
+                                </a>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </li>
+                    {% endif %}
+                    
+                    <!-- Vaccination Records - based on permission -->
+                    {% if permissions.can_verify_vaccination %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'dashboard:vaccination_records' %}">
+                            <i class="fas fa-syringe"></i> Vaccination Records
+                        </a>
+                    </li>
+                    {% endif %}
+                    
+                    <!-- Supply Chain Management - for officials and merchants -->
+                    {% if permissions.can_manage_critical_items or permissions.can_update_stock or user.is_merchant %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="supplyChainDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-boxes me-1"></i> Supply Chain
+                        </a>
+                        <ul class="dropdown-menu" aria-labelledby="supplyChainDropdown">
+                            <li><a class="dropdown-item" href="{% url 'government:supply_chain_analytics' %}">Analytics</a></li>
+                            <li><a class="dropdown-item" href="{% url 'government:critical_items_management' %}">Critical Items</a></li>
+                            <li><a class="dropdown-item" href="{% url 'government:purchase_limit_management' %}">Purchase Limits</a></li>
+                            <li><a class="dropdown-item" href="{% url 'government:inventory_tracking' %}">Inventory Tracking</a></li>
+                        </ul>
+                    </li>
+                    
+                    <!-- Vaccination Management dropdown -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="vaccinationDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-syringe me-1"></i> Vaccination
+                        </a>
+                        <ul class="dropdown-menu" aria-labelledby="vaccinationDropdown">
+                            <!-- Government Official View -->
+                            {% if permissions.can_verify_vaccination %}
+                            <li><a class="dropdown-item" href="{% url 'government:vaccination_records_management' %}">Records Management</a></li>
+                            <li><a class="dropdown-item" href="{% url 'government:vaccination_compliance_monitoring' %}">Compliance Monitoring</a></li>
+                            <li><a class="dropdown-item" href="{% url 'government:vaccination_coverage_report' %}">Coverage Reports</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            {% endif %}
+                            
+                            <!-- Public Portal View -->
+                            <li><a class="dropdown-item" href="{% url 'public:vaccination_management' %}">
+                                <i class="fas fa-clipboard-list"></i> Vaccination Management
+                            </a></li>
+                            <li><a class="dropdown-item" href="{% url 'public:family' %}">
+                                <i class="fas fa-users"></i> Family Members
+                            </a></li>
+                            <li><a class="dropdown-item" href="{% url 'public:vaccination_records' %}">
+                                <i class="fas fa-file-medical"></i> My Vaccination Records
+                            </a></li>
+                            <li><a class="dropdown-item" href="{% url 'public:vaccination_schedules' %}">
+                                <i class="fas fa-calendar-alt"></i> Vaccination Schedules
+                            </a></li>
+                            <li><a class="dropdown-item" href="{% url 'public:vaccination_reminders' %}">
+                                <i class="fas fa-bell"></i> Vaccination Reminders
+                            </a></li>
+                            <li><a class="dropdown-item" href="{% url 'public:vaccination_certificates' %}">
+                                <i class="fas fa-certificate"></i> Vaccination Certificates
+                            </a></li>
+                            <li><a class="dropdown-item" href="{% url 'public:verify_certificate' %}">
+                                <i class="fas fa-shield-alt"></i> Verify Certificate
+                            </a></li>
+                            
+                            <!-- Inventory (for government and merchants) -->
+                            {% if permissions.can_update_stock or user.is_merchant %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item" href="{% url 'government:inventory_tracking' %}">
+                                    <i class="fas fa-warehouse"></i> Inventory
+                                </a>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </li>
+                    {% endif %}
+                    
+                    <!-- User Management - for administrators -->
+                    {% if permissions.can_manage_users %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'accounts:user_management' %}">
+                            <i class="fas fa-users-cog"></i> User Management
+                        </a>
+                    </li>
+                    {% endif %}
+                    
+                    <!-- Reports - based on permission -->
+                    {% if permissions.can_access_reports %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'government:vaccination_coverage_report' %}">
+                            <i class="fas fa-file-alt"></i> Reports
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+                
+                <ul class="navbar-nav">
+                    {% if user.is_authenticated %}
+                        <!-- Notifications dropdown -->
+                        <li class="nav-item dropdown me-2">
+                            <a class="nav-link position-relative" href="#" id="notificationsDropdown" role="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-bell"></i>
+                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                                    3
+                                    <span class="visually-hidden">unread notifications</span>
+                                </span>
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-end dropdown-menu-notifications">
+                                <div class="notification-header">
+                                    <h6 class="m-0">Notifications</h6>
+                                    <a href="#" class="text-white text-decoration-none">Mark all as read</a>
+                                </div>
+                                <!-- Sample notifications - these would be dynamically generated -->
+                                <div class="notification-item unread">
+                                    <p class="mb-1"><strong>Supply Alert</strong></p>
+                                    <p class="mb-1">Low stock of N95 masks at Downtown Pharmacy</p>
+                                    <p class="time mb-0">2 hours ago</p>
+                                </div>
+                                <div class="notification-item unread">
+                                    <p class="mb-1"><strong>New Vaccination Record</strong></p>
+                                    <p class="mb-1">15 new records added by Dr. Smith</p>
+                                    <p class="time mb-0">4 hours ago</p>
+                                </div>
+                                <div class="notification-item unread">
+                                    <p class="mb-1"><strong>System Update</strong></p>
+                                    <p class="mb-1">New critical item category rules applied</p>
+                                    <p class="time mb-0">Yesterday</p>
+                                </div>
+                                <div class="dropdown-divider m-0"></div>
+                                <div class="p-2 text-center">
+                                    <a href="#" class="text-decoration-none">View all notifications</a>
+                                </div>
+                            </div>
+                        </li>
+                        
+                        <!-- User dropdown -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-user-circle"></i> {{ user.full_name }}
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li>
+                                    <a class="dropdown-item" href="{% url 'dashboard:profile' %}">
+                                        <i class="fas fa-id-card"></i> Profile
+                                    </a>
+                                </li>
+                                {% if user.is_staff %}
+                                    <li>
+                                        <a class="dropdown-item" href="{% url 'admin:index' %}">
+                                            <i class="fas fa-cog"></i> Admin
+                                        </a>
+                                    </li>
+                                {% endif %}
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <a class="dropdown-item" href="{% url 'accounts:logout' %}">
+                                        <i class="fas fa-sign-out-alt"></i> Logout
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'accounts:login' %}">
+                                <i class="fas fa-sign-in-alt"></i> Login
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'accounts:register' %}">
+                                <i class="fas fa-user-plus"></i> Register
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container py-4">
+        {% if messages %}
+            <div class="messages mb-4">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        
+        {% block content %}{% endblock %}
+    </div>
+    
+    <!-- Footer -->
+    <footer class="footer bg-light border-top py-3 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <span class="text-muted"> 2025 Pandemic Resilience System</span>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <a href="#" class="text-muted me-3">Privacy Policy</a>
+                    <a href="#" class="text-muted me-3">Terms of Service</a>
+                    <a href="#" class="text-muted">Help</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JavaScript for notifications -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize all tooltips
+            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+            var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl)
+            })
+            
+            // Handle notification actions
+            const markReadLinks = document.querySelectorAll('.mark-notification-read');
+            markReadLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const notificationId = this.getAttribute('data-notification-id');
+                    // Here we would make an AJAX call to mark the notification as read
+                    console.log(`Marking notification ${notificationId} as read`);
+                    // For demo, just remove the unread class
+                    this.closest('.notification-item').classList.remove('unread');
+                });
+            });
+        });
+        
+        // Function to show a toast notification
+        function showNotification(title, message, type = 'info') {
+            // Create toast container if it doesn't exist
+            let toastContainer = document.querySelector('.toast-container');
+            if (!toastContainer) {
+                toastContainer = document.createElement('div');
+                toastContainer.className = 'toast-container position-fixed bottom-0 end-0 p-3';
+                document.body.appendChild(toastContainer);
+            }
+            
+            // Create toast element
+            const toastEl = document.createElement('div');
+            toastEl.className = `toast align-items-center text-white bg-${type} border-0`;
+            toastEl.setAttribute('role', 'alert');
+            toastEl.setAttribute('aria-live', 'assertive');
+            toastEl.setAttribute('aria-atomic', 'true');
+            
+            // Toast content
+            toastEl.innerHTML = `
+                <div class="d-flex">
+                    <div class="toast-body">
+                        <strong>${title}</strong><br>
+                        ${message}
+                    </div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                </div>
+            `;
+            
+            // Add to container
+            toastContainer.appendChild(toastEl);
+            
+            // Initialize and show toast
+            const toast = new bootstrap.Toast(toastEl, {
+                delay: 5000
+            });
+            toast.show();
+            
+            // Remove from DOM after hiding
+            toastEl.addEventListener('hidden.bs.toast', function () {
+                toastEl.remove();
+            });
+        }
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

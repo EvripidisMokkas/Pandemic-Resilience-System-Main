@@ -1,0 +1,108 @@
+[
+    {
+        "model": "users.role",
+        "pk": 1,
+        "fields": {
+            "name": "Government Official",
+            "description": "Can monitor vaccination and supply chain data"
+        }
+    },
+    {
+        "model": "users.role",
+        "pk": 2,
+        "fields": {
+            "name": "Merchant",
+            "description": "Can manage pandemic-related supplies"
+        }
+    },
+    {
+        "model": "users.role",
+        "pk": 3,
+        "fields": {
+            "name": "Public Member",
+            "description": "Can track vaccination records"
+        }
+    },
+    {
+        "model": "users.user",
+        "pk": 1,
+        "fields": {
+            "password": "pbkdf2_sha256$600000$nw9NM80q4QAKsfeVrvr6Ug$ooXO9vvt/qJ8yVEHCkiiJEE+Kd94YRKcJI0V1y6nDTs=",
+            "last_login": null,
+            "is_superuser": true,
+            "full_name": "Alice Johnson",
+            "email": "alice@gov.org",
+            "phone": "+1234567890",
+            "national_id": "GOV12345",
+            "prs_id": "PRS001",
+            "role": 1,
+            "is_active": true,
+            "is_staff": true,
+            "date_joined": "2025-05-15T07:56:00.000Z",
+            "groups": [],
+            "user_permissions": []
+        }
+    },
+    {
+        "model": "users.user",
+        "pk": 2,
+        "fields": {
+            "password": "pbkdf2_sha256$600000$nw9NM80q4QAKsfeVrvr6Ug$ooXO9vvt/qJ8yVEHCkiiJEE+Kd94YRKcJI0V1y6nDTs=",
+            "last_login": null,
+            "is_superuser": false,
+            "full_name": "Bob Merchant",
+            "email": "bob@merchant.com",
+            "phone": "+1987654321",
+            "national_id": "MER12345",
+            "prs_id": "PRS002",
+            "role": 2,
+            "is_active": true,
+            "is_staff": false,
+            "date_joined": "2025-05-15T07:56:00.000Z",
+            "groups": [],
+            "user_permissions": []
+        }
+    },
+    {
+        "model": "vaccination.vaccinationrecord",
+        "pk": 1,
+        "fields": {
+            "user": 1,
+            "vaccine_name": "COVID-19 Vaccine AstraZeneca",
+            "date_administered": "2025-01-10",
+            "dose_number": 1,
+            "provider": "City Health Clinic",
+            "lot_number": "AZ-12345",
+            "expiration_date": "2025-12-31",
+            "created_at": "2025-05-15T07:56:00.000Z"
+        }
+    },
+    {
+        "model": "vaccination.vaccinationrecord",
+        "pk": 2,
+        "fields": {
+            "user": 1,
+            "vaccine_name": "COVID-19 Vaccine AstraZeneca",
+            "date_administered": "2025-02-10",
+            "dose_number": 2,
+            "provider": "City Health Clinic",
+            "lot_number": "AZ-67890",
+            "expiration_date": "2025-12-31",
+            "created_at": "2025-05-15T07:56:00.000Z"
+        }
+    },
+    {
+        "model": "vaccination.vaccinationrecord",
+        "pk": 3,
+        "fields": {
+            "user": 2,
+            "vaccine_name": "Pfizer-BioNTech COVID-19 Vaccine",
+            "date_administered": "2025-01-05",
+            "dose_number": 1,
+            "provider": "Downtown Medical Center",
+            "lot_number": "PZ-11111",
+            "expiration_date": "2025-11-30",
+            "created_at": "2025-05-15T07:56:00.000Z"
+        }
+    }
+]

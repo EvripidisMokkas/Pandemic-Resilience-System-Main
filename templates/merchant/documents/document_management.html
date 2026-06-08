@@ -1,0 +1,471 @@
+{% extends 'merchant/base_merchant.html' %}
+{% load static %}
+
+{% block merchant_title %}Document Management{% endblock %}
+
+{% block page_title %}Document Management{% endblock %}
+{% block page_subtitle %}Upload and manage your business documents.{% endblock %}
+
+{% block merchant_content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card merchant-card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-file-alt text-primary me-2"></i> Document Library
+                </h5>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#uploadDocumentModal">
+                    <i class="fas fa-file-upload me-2"></i> Upload Document
+                </button>
+            </div>
+            <div class="card-body">
+                <ul class="nav nav-tabs mb-4" id="documentTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="all-tab" data-bs-toggle="tab" data-bs-target="#all" type="button" role="tab" aria-controls="all" aria-selected="true">All Documents</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="business-tab" data-bs-toggle="tab" data-bs-target="#business" type="button" role="tab" aria-controls="business" aria-selected="false">Business</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="compliance-tab" data-bs-toggle="tab" data-bs-target="#compliance" type="button" role="tab" aria-controls="compliance" aria-selected="false">Compliance</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="financial-tab" data-bs-toggle="tab" data-bs-target="#financial" type="button" role="tab" aria-controls="financial" aria-selected="false">Financial</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="other-tab" data-bs-toggle="tab" data-bs-target="#other" type="button" role="tab" aria-controls="other" aria-selected="false">Other</button>
+                    </li>
+                </ul>
+                
+                <div class="tab-content" id="documentTabsContent">
+                    <div class="tab-pane fade show active" id="all" role="tabpanel" aria-labelledby="all-tab">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th scope="col">Document Name</th>
+                                        <th scope="col">Category</th>
+                                        <th scope="col">Uploaded Date</th>
+                                        <th scope="col">Status</th>
+                                        <th scope="col">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for document in documents %}
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="document-icon me-3">
+                                                    {% if document.file_type == 'pdf' %}
+                                                        <i class="fas fa-file-pdf text-danger"></i>
+                                                    {% elif document.file_type == 'doc' or document.file_type == 'docx' %}
+                                                        <i class="fas fa-file-word text-primary"></i>
+                                                    {% elif document.file_type == 'xls' or document.file_type == 'xlsx' %}
+                                                        <i class="fas fa-file-excel text-success"></i>
+                                                    {% elif document.file_type == 'jpg' or document.file_type == 'png' or document.file_type == 'gif' %}
+                                                        <i class="fas fa-file-image text-info"></i>
+                                                    {% else %}
+                                                        <i class="fas fa-file text-secondary"></i>
+                                                    {% endif %}
+                                                </div>
+                                                <div>
+                                                    <h6 class="mb-0">{{ document.name }}</h6>
+                                                    <small class="text-muted">{{ document.file_size }}</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>{{ document.category }}</td>
+                                        <td>{{ document.uploaded_date|date:"M d, Y" }}</td>
+                                        <td>
+                                            {% if document.status == 'approved' %}
+                                                <span class="badge bg-success">Approved</span>
+                                            {% elif document.status == 'pending' %}
+                                                <span class="badge bg-warning">Pending Review</span>
+                                            {% elif document.status == 'rejected' %}
+                                                <span class="badge bg-danger">Rejected</span>
+                                            {% elif document.status == 'expired' %}
+                                                <span class="badge bg-danger">Expired</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <div class="btn-group">
+                                                <a href="{{ document.file.url }}" class="btn btn-sm btn-outline-secondary" target="_blank">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                                <a href="{{ document.file.url }}" class="btn btn-sm btn-outline-primary" download>
+                                                    <i class="fas fa-download"></i>
+                                                </a>
+                                                <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteDocumentModal{{ document.id }}">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    
+                                    <!-- Delete Document Modal -->
+                                    <div class="modal fade" id="deleteDocumentModal{{ document.id }}" tabindex="-1" aria-labelledby="deleteDocumentModalLabel{{ document.id }}" aria-hidden="true">
+                                        <div class="modal-dialog">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title" id="deleteDocumentModalLabel{{ document.id }}">Delete Document</h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <p>Are you sure you want to delete <strong>{{ document.name }}</strong>?</p>
+                                                    <p class="text-danger">This action cannot be undone.</p>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                    <a href="{% url 'merchant:delete_document' document.id %}" class="btn btn-danger">Delete</a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="5" class="text-center py-4">
+                                            <div class="empty-state">
+                                                <i class="fas fa-file-alt fa-3x text-muted mb-3"></i>
+                                                <h5>No Documents</h5>
+                                                <p class="text-muted">Upload your first document to get started.</p>
+                                                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#uploadDocumentModal">
+                                                    <i class="fas fa-file-upload me-2"></i> Upload Document
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- Other tabs are structured similarly but filtered by category -->
+                    <div class="tab-pane fade" id="business" role="tabpanel" aria-labelledby="business-tab">
+                        <!-- Content similar to "all" tab but filtered for business documents -->
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <!-- Table headers similar to "all" tab -->
+                                <tbody>
+                                    {% for document in business_documents %}
+                                    <!-- Same structure as in "all" tab -->
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="5" class="text-center py-4">
+                                            <p class="text-muted">No business documents found.</p>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-pane fade" id="compliance" role="tabpanel" aria-labelledby="compliance-tab">
+                        <!-- Content for compliance documents -->
+                        <div class="table-responsive">
+                            <!-- Similar structure -->
+                        </div>
+                    </div>
+                    
+                    <div class="tab-pane fade" id="financial" role="tabpanel" aria-labelledby="financial-tab">
+                        <!-- Content for financial documents -->
+                        <div class="table-responsive">
+                            <!-- Similar structure -->
+                        </div>
+                    </div>
+                    
+                    <div class="tab-pane fade" id="other" role="tabpanel" aria-labelledby="other-tab">
+                        <!-- Content for other documents -->
+                        <div class="table-responsive">
+                            <!-- Similar structure -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card merchant-card">
+            <div class="card-header bg-white">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-exclamation-triangle text-warning me-2"></i> Required Documents
+                </h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">The following documents are required for your merchant account:</p>
+                <div class="required-documents-list">
+                    <div class="required-document-item d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <h6 class="mb-1">Business License</h6>
+                            <p class="text-muted mb-0 small">Valid business license issued by your local government</p>
+                        </div>
+                        {% if has_business_license %}
+                            <span class="badge bg-success"><i class="fas fa-check"></i> Provided</span>
+                        {% else %}
+                            <span class="badge bg-danger"><i class="fas fa-times"></i> Missing</span>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="required-document-item d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <h6 class="mb-1">Tax Registration Certificate</h6>
+                            <p class="text-muted mb-0 small">Tax ID verification document</p>
+                        </div>
+                        {% if has_tax_document %}
+                            <span class="badge bg-success"><i class="fas fa-check"></i> Provided</span>
+                        {% else %}
+                            <span class="badge bg-danger"><i class="fas fa-times"></i> Missing</span>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="required-document-item d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <h6 class="mb-1">Identity Proof</h6>
+                            <p class="text-muted mb-0 small">ID of business owner or authorized representative</p>
+                        </div>
+                        {% if has_identity_proof %}
+                            <span class="badge bg-success"><i class="fas fa-check"></i> Provided</span>
+                        {% else %}
+                            <span class="badge bg-danger"><i class="fas fa-times"></i> Missing</span>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="required-document-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-1">Health Safety Compliance</h6>
+                            <p class="text-muted mb-0 small">Pandemic health safety certification</p>
+                        </div>
+                        {% if has_health_safety_document %}
+                            <span class="badge bg-success"><i class="fas fa-check"></i> Provided</span>
+                        {% else %}
+                            <span class="badge bg-warning"><i class="fas fa-exclamation"></i> Recommended</span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                {% if missing_required_documents %}
+                <div class="d-grid gap-2 mt-3">
+                    <button class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#uploadDocumentModal">
+                        <i class="fas fa-file-upload me-2"></i> Upload Missing Documents
+                    </button>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card merchant-card">
+            <div class="card-header bg-white">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-bell text-primary me-2"></i> Document Notifications
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="document-notifications">
+                    {% if expiring_documents %}
+                        {% for document in expiring_documents %}
+                        <div class="alert alert-warning">
+                            <div class="d-flex">
+                                <div class="me-3">
+                                    <i class="fas fa-exclamation-triangle fa-lg"></i>
+                                </div>
+                                <div>
+                                    <h6 class="alert-heading mb-1">Document Expiring Soon</h6>
+                                    <p class="mb-0">{{ document.name }} will expire on {{ document.expiry_date|date:"M d, Y" }}.</p>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% endif %}
+                    
+                    {% if rejected_documents %}
+                        {% for document in rejected_documents %}
+                        <div class="alert alert-danger">
+                            <div class="d-flex">
+                                <div class="me-3">
+                                    <i class="fas fa-times-circle fa-lg"></i>
+                                </div>
+                                <div>
+                                    <h6 class="alert-heading mb-1">Document Rejected</h6>
+                                    <p class="mb-0">{{ document.name }} was rejected. Reason: {{ document.rejection_reason }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% endif %}
+                    
+                    {% if not expiring_documents and not rejected_documents %}
+                    <div class="alert alert-success">
+                        <div class="d-flex">
+                            <div class="me-3">
+                                <i class="fas fa-check-circle fa-lg"></i>
+                            </div>
+                            <div>
+                                <h6 class="alert-heading mb-1">All Documents Up-to-Date</h6>
+                                <p class="mb-0">You have no document issues that need attention.</p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Upload Document Modal -->
+<div class="modal fade" id="uploadDocumentModal" tabindex="-1" aria-labelledby="uploadDocumentModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="uploadDocumentModalLabel">Upload Document</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="post" action="{% url 'merchant:upload_document' %}" enctype="multipart/form-data" class="needs-validation" novalidate>
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="document_name" class="form-label">Document Name</label>
+                        <input type="text" class="form-control" id="document_name" name="name" required>
+                        <div class="invalid-feedback">
+                            Please provide a name for the document.
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="document_category" class="form-label">Category</label>
+                        <select class="form-select" id="document_category" name="category" required>
+                            <option value="" selected disabled>Select category</option>
+                            <option value="business">Business</option>
+                            <option value="compliance">Compliance</option>
+                            <option value="financial">Financial</option>
+                            <option value="other">Other</option>
+                        </select>
+                        <div class="invalid-feedback">
+                            Please select a category.
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="document_type" class="form-label">Document Type</label>
+                        <select class="form-select" id="document_type" name="document_type" required>
+                            <option value="" selected disabled>Select document type</option>
+                            <option value="business_license">Business License</option>
+                            <option value="tax_document">Tax Registration</option>
+                            <option value="identity_proof">Identity Proof</option>
+                            <option value="health_safety">Health Safety Compliance</option>
+                            <option value="insurance">Insurance Policy</option>
+                            <option value="certification">Certification</option>
+                            <option value="other">Other</option>
+                        </select>
+                        <div class="invalid-feedback">
+                            Please select a document type.
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="document_file" class="form-label">File</label>
+                        <input type="file" class="form-control" id="document_file" name="file" required>
+                        <div class="form-text">Accepted formats: PDF, DOC, DOCX, JPG, PNG. Max size: 5MB.</div>
+                        <div class="invalid-feedback">
+                            Please select a file to upload.
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="document_expiry" class="form-label">Expiry Date (if applicable)</label>
+                        <input type="date" class="form-control" id="document_expiry" name="expiry_date">
+                    </div>
+                    <div class="mb-3">
+                        <label for="document_notes" class="form-label">Notes</label>
+                        <textarea class="form-control" id="document_notes" name="notes" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Upload Document</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block merchant_js %}
+<script>
+    // Form validation
+    (function() {
+        'use strict';
+        
+        // Fetch all forms we want to apply validation styles to
+        var forms = document.querySelectorAll('.needs-validation');
+        
+        // Loop over them and prevent submission
+        Array.prototype.slice.call(forms).forEach(function(form) {
+            form.addEventListener('submit', function(event) {
+                if (!form.checkValidity()) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                
+                form.classList.add('was-validated');
+            }, false);
+        });
+    })();
+    
+    // Dynamically update document type options based on category selection
+    document.getElementById('document_category').addEventListener('change', function() {
+        const category = this.value;
+        const documentTypeSelect = document.getElementById('document_type');
+        
+        // Clear previous options except the first one
+        while (documentTypeSelect.options.length > 1) {
+            documentTypeSelect.remove(1);
+        }
+        
+        // Add new options based on selected category
+        if (category === 'business') {
+            addOption(documentTypeSelect, 'business_license', 'Business License');
+            addOption(documentTypeSelect, 'registration', 'Business Registration');
+            addOption(documentTypeSelect, 'permit', 'Operating Permit');
+        } else if (category === 'compliance') {
+            addOption(documentTypeSelect, 'health_safety', 'Health Safety Compliance');
+            addOption(documentTypeSelect, 'certification', 'Industry Certification');
+            addOption(documentTypeSelect, 'inspection', 'Inspection Report');
+        } else if (category === 'financial') {
+            addOption(documentTypeSelect, 'tax_document', 'Tax Registration');
+            addOption(documentTypeSelect, 'bank_statement', 'Bank Statement');
+            addOption(documentTypeSelect, 'insurance', 'Insurance Policy');
+        }
+        
+        // Always add 'Other' option
+        addOption(documentTypeSelect, 'other', 'Other');
+    });
+    
+    function addOption(selectElement, value, text) {
+        const option = document.createElement('option');
+        option.value = value;
+        option.textContent = text;
+        selectElement.add(option);
+    }
+</script>
+<style>
+    .document-icon i {
+        font-size: 1.5rem;
+    }
+    
+    .empty-state {
+        padding: 2rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .required-document-item {
+        padding: 10px;
+        border-radius: 5px;
+        background-color: #f8f9fa;
+    }
+</style>
+{% endblock %}

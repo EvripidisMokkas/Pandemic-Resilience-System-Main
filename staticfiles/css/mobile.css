@@ -1,0 +1,416 @@
+/* 
+   Mobile Responsive Styles for Pandemic Resilience System
+   --------------------------------------------------
+   This file contains styles specifically for mobile devices 
+   and responsive design
+*/
+
+/* Base Mobile Settings */
+:root {
+  --mobile-breakpoint-sm: 576px;
+  --mobile-breakpoint-md: 768px;
+  --mobile-breakpoint-lg: 992px;
+  --mobile-breakpoint-xl: 1200px;
+  
+  --mobile-padding-xs: 0.5rem;
+  --mobile-padding-sm: 0.75rem;
+  --mobile-padding-md: 1rem;
+  --mobile-padding-lg: 1.5rem;
+  
+  --mobile-font-size-xs: 0.75rem;
+  --mobile-font-size-sm: 0.875rem;
+  --mobile-font-size-md: 1rem;
+  --mobile-font-size-lg: 1.125rem;
+  --mobile-font-size-xl: 1.25rem;
+}
+
+/* Mobile-first Base Styles */
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Mobile Navigation */
+.mobile-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background-color: #fff;
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+  z-index: 1000;
+  display: none;
+}
+
+.mobile-nav-list {
+  display: flex;
+  justify-content: space-around;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.mobile-nav-item {
+  flex: 1;
+  text-align: center;
+}
+
+.mobile-nav-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.5rem;
+  color: #6c757d;
+  text-decoration: none;
+}
+
+.mobile-nav-link.active {
+  color: #007bff;
+}
+
+.mobile-nav-icon {
+  font-size: 1.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.mobile-nav-text {
+  font-size: 0.75rem;
+}
+
+/* Mobile Header */
+.mobile-header {
+  position: sticky;
+  top: 0;
+  background-color: #fff;
+  border-bottom: 1px solid #e9ecef;
+  padding: 1rem;
+  z-index: 1000;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.mobile-menu-toggle {
+  border: none;
+  background: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  color: #6c757d;
+}
+
+.mobile-menu {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 80%;
+  max-width: 320px;
+  height: 100vh;
+  background-color: #fff;
+  z-index: 1100;
+  transform: translateX(-100%);
+  transition: transform 0.3s ease-in-out;
+  box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+  overflow-y: auto;
+}
+
+.mobile-menu.open {
+  transform: translateX(0);
+}
+
+.mobile-menu-close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  border: none;
+  background: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  color: #6c757d;
+}
+
+.mobile-menu-header {
+  padding: 1rem;
+  border-bottom: 1px solid #e9ecef;
+}
+
+.mobile-menu-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.mobile-menu-item {
+  border-bottom: 1px solid #e9ecef;
+}
+
+.mobile-menu-link {
+  display: block;
+  padding: 1rem;
+  color: #212529;
+  text-decoration: none;
+}
+
+.mobile-menu-link:hover,
+.mobile-menu-link:focus {
+  background-color: #f8f9fa;
+}
+
+/* Mobile Content */
+.mobile-container {
+  padding: var(--mobile-padding-md);
+}
+
+.mobile-card {
+  background-color: #fff;
+  border-radius: 0.5rem;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  margin-bottom: 1rem;
+  overflow: hidden;
+}
+
+.mobile-card-header {
+  padding: var(--mobile-padding-md);
+  border-bottom: 1px solid #e9ecef;
+  font-weight: bold;
+}
+
+.mobile-card-body {
+  padding: var(--mobile-padding-md);
+}
+
+.mobile-card-footer {
+  padding: var(--mobile-padding-md);
+  border-top: 1px solid #e9ecef;
+  background-color: #f8f9fa;
+}
+
+/* Mobile Forms */
+.mobile-form-group {
+  margin-bottom: 1rem;
+}
+
+.mobile-form-label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+}
+
+.mobile-form-control {
+  display: block;
+  width: 100%;
+  padding: 0.5rem;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: #495057;
+  background-color: #fff;
+  border: 1px solid #ced4da;
+  border-radius: 0.25rem;
+  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.mobile-form-control:focus {
+  border-color: #80bdff;
+  outline: 0;
+  box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+.mobile-btn {
+  display: inline-block;
+  font-weight: 400;
+  text-align: center;
+  white-space: nowrap;
+  vertical-align: middle;
+  user-select: none;
+  border: 1px solid transparent;
+  padding: 0.5rem 1rem;
+  font-size: 1rem;
+  line-height: 1.5;
+  border-radius: 0.25rem;
+  transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+  cursor: pointer;
+}
+
+.mobile-btn-primary {
+  color: #fff;
+  background-color: #007bff;
+  border-color: #007bff;
+}
+
+.mobile-btn-block {
+  display: block;
+  width: 100%;
+}
+
+/* Mobile Lists */
+.mobile-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.mobile-list-item {
+  padding: var(--mobile-padding-md);
+  border-bottom: 1px solid #e9ecef;
+}
+
+.mobile-list-item:last-child {
+  border-bottom: none;
+}
+
+/* Mobile Grids */
+.mobile-row {
+  display: flex;
+  flex-wrap: wrap;
+  margin-right: -0.5rem;
+  margin-left: -0.5rem;
+}
+
+.mobile-col {
+  position: relative;
+  width: 100%;
+  min-height: 1px;
+  padding-right: 0.5rem;
+  padding-left: 0.5rem;
+}
+
+/* Mobile Utilities */
+.mobile-text-center {
+  text-align: center;
+}
+
+.mobile-text-right {
+  text-align: right;
+}
+
+.mobile-mt-1 {
+  margin-top: 0.25rem;
+}
+
+.mobile-mt-2 {
+  margin-top: 0.5rem;
+}
+
+.mobile-mt-3 {
+  margin-top: 1rem;
+}
+
+.mobile-mb-1 {
+  margin-bottom: 0.25rem;
+}
+
+.mobile-mb-2 {
+  margin-bottom: 0.5rem;
+}
+
+.mobile-mb-3 {
+  margin-bottom: 1rem;
+}
+
+/* Mobile Tables */
+.mobile-table {
+  width: 100%;
+  max-width: 100%;
+  margin-bottom: 1rem;
+  background-color: transparent;
+  border-collapse: collapse;
+}
+
+.mobile-table th,
+.mobile-table td {
+  padding: 0.75rem;
+  vertical-align: top;
+  border-top: 1px solid #dee2e6;
+}
+
+.mobile-table-responsive {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Offline Indicator */
+.offline-indicator {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  background-color: #dc3545;
+  color: #fff;
+  text-align: center;
+  padding: 0.5rem;
+  z-index: 2000;
+  display: none;
+}
+
+.offline-indicator.visible {
+  display: block;
+}
+
+/* Responsive Breakpoints */
+@media (min-width: 576px) {
+  .mobile-col-sm-6 {
+    flex: 0 0 50%;
+    max-width: 50%;
+  }
+}
+
+@media (min-width: 768px) {
+  .mobile-col-md-4 {
+    flex: 0 0 33.333333%;
+    max-width: 33.333333%;
+  }
+  
+  .mobile-col-md-6 {
+    flex: 0 0 50%;
+    max-width: 50%;
+  }
+  
+  .mobile-col-md-8 {
+    flex: 0 0 66.666667%;
+    max-width: 66.666667%;
+  }
+}
+
+@media (min-width: 992px) {
+  .mobile-nav {
+    display: none;
+  }
+  
+  .mobile-header {
+    display: none;
+  }
+}
+
+/* Mobile display toggles */
+@media (max-width: 991.98px) {
+  .desktop-only {
+    display: none !important;
+  }
+  
+  .mobile-only {
+    display: block !important;
+  }
+  
+  .mobile-nav {
+    display: block;
+  }
+}
+
+@media (min-width: 992px) {
+  .desktop-only {
+    display: block !important;
+  }
+  
+  .mobile-only {
+    display: none !important;
+  }
+}

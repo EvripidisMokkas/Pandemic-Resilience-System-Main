@@ -1,0 +1,288 @@
+/**
+ * Vaccination Management Module Styles
+ * Custom styles for the Vaccination Management system
+ */
+
+/* Card styles */
+.vaccination-card {
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+
+.vaccination-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+}
+
+/* Status badges */
+.status-badge {
+    font-size: 0.85rem;
+    padding: 0.35em 0.65em;
+    border-radius: 50rem;
+}
+
+.status-verified {
+    background-color: #28a745;
+    color: white;
+}
+
+.status-pending {
+    background-color: #ffc107;
+    color: #212529;
+}
+
+.status-expired {
+    background-color: #dc3545;
+    color: white;
+}
+
+/* Certificate styles */
+.certificate-container {
+    background-color: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 0.5rem;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.certificate-container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image: url('../img/certificate-bg.png');
+    background-size: cover;
+    opacity: 0.05;
+    pointer-events: none;
+}
+
+.certificate-header {
+    text-align: center;
+    border-bottom: 2px solid #6c757d;
+    padding-bottom: 1rem;
+    margin-bottom: 2rem;
+}
+
+.certificate-title {
+    font-family: 'Times New Roman', Times, serif;
+    font-size: 2rem;
+    color: #0d6efd;
+    margin-bottom: 0.5rem;
+}
+
+.certificate-subtitle {
+    font-size: 1.2rem;
+    color: #6c757d;
+}
+
+.certificate-content {
+    margin-bottom: 2rem;
+}
+
+.certificate-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid #dee2e6;
+}
+
+.certificate-seal {
+    width: 100px;
+    height: 100px;
+    background-image: url('../img/official-seal.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+.certificate-signature {
+    text-align: center;
+    border-top: 1px solid #6c757d;
+    padding-top: 0.5rem;
+    width: 200px;
+}
+
+/* QR Code Scanner */
+#qr-reader {
+    width: 100%;
+    max-width: 500px;
+    margin: 0 auto;
+    border: 1px solid #dee2e6;
+    border-radius: 0.5rem;
+    overflow: hidden;
+}
+
+#qr-reader-controls {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+/* Timeline styles for vaccination history */
+.vaccination-timeline {
+    position: relative;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.vaccination-timeline::after {
+    content: '';
+    position: absolute;
+    width: 6px;
+    background-color: #dee2e6;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    margin-left: -3px;
+}
+
+.timeline-item {
+    padding: 10px 40px;
+    position: relative;
+    width: 50%;
+}
+
+.timeline-item::after {
+    content: '';
+    position: absolute;
+    width: 25px;
+    height: 25px;
+    right: -17px;
+    background-color: white;
+    border: 4px solid #0d6efd;
+    top: 15px;
+    border-radius: 50%;
+    z-index: 1;
+}
+
+.timeline-left {
+    left: 0;
+}
+
+.timeline-right {
+    left: 50%;
+}
+
+.timeline-left::before {
+    content: " ";
+    height: 0;
+    position: absolute;
+    top: 22px;
+    width: 0;
+    z-index: 1;
+    right: 30px;
+    border: medium solid #dee2e6;
+    border-width: 10px 0 10px 10px;
+    border-color: transparent transparent transparent #dee2e6;
+}
+
+.timeline-right::before {
+    content: " ";
+    height: 0;
+    position: absolute;
+    top: 22px;
+    width: 0;
+    z-index: 1;
+    left: 30px;
+    border: medium solid #dee2e6;
+    border-width: 10px 10px 10px 0;
+    border-color: transparent #dee2e6 transparent transparent;
+}
+
+.timeline-right::after {
+    left: -16px;
+}
+
+.timeline-content {
+    padding: 20px 30px;
+    background-color: white;
+    position: relative;
+    border-radius: 6px;
+    border: 1px solid #dee2e6;
+}
+
+/* Dashboard vaccination stats */
+.vaccination-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    background-color: white;
+    border-radius: 0.5rem;
+    padding: 1.5rem;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.stat-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1rem;
+    font-size: 1.5rem;
+}
+
+.stat-number {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.stat-label {
+    color: #6c757d;
+    text-transform: uppercase;
+    font-size: 0.875rem;
+    letter-spacing: 0.05em;
+}
+
+/* Responsive adjustments */
+@media screen and (max-width: 768px) {
+    .vaccination-timeline::after {
+        left: 31px;
+    }
+    
+    .timeline-item {
+        width: 100%;
+        padding-left: 70px;
+        padding-right: 25px;
+    }
+    
+    .timeline-item::before {
+        left: 60px;
+        border: medium solid #dee2e6;
+        border-width: 10px 10px 10px 0;
+        border-color: transparent #dee2e6 transparent transparent;
+    }
+    
+    .timeline-left::after, .timeline-right::after {
+        left: 15px;
+    }
+    
+    .timeline-right {
+        left: 0%;
+    }
+    
+    .certificate-footer {
+        flex-direction: column;
+        align-items: center;
+        gap: 1.5rem;
+    }
+    
+    .certificate-signature {
+        margin-top: 1rem;
+    }
+}

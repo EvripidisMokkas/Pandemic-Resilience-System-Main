@@ -1,0 +1,185 @@
+{% extends "public/base.html" %}
+{% load static %}
+
+{% block public_content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h3 class="mb-0"><i class="fas fa-user"></i> Profile Management</h3>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{% url 'public:profile' %}">
+                    {% csrf_token %}
+                    
+                    <h4 class="mb-3">Contact Information</h4>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="id_phone_number">Phone Number</label>
+                                {{ form.phone_number }}
+                                {% if form.phone_number.errors %}
+                                    <div class="text-danger">{{ form.phone_number.errors }}</div>
+                                {% endif %}
+                                <small class="form-text text-muted">{{ form.phone_number.help_text }}</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="username">Email</label>
+                                <input type="email" class="form-control" value="{{ user.email }}" readonly>
+                                <small class="form-text text-muted">To change your email, please contact support.</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <h4 class="mb-3 mt-4">Address Information</h4>
+                    <div class="form-group">
+                        <label for="id_address">Address</label>
+                        {{ form.address }}
+                        {% if form.address.errors %}
+                            <div class="text-danger">{{ form.address.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="id_city">City</label>
+                                {{ form.city }}
+                                {% if form.city.errors %}
+                                    <div class="text-danger">{{ form.city.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="id_state_province">State/Province</label>
+                                {{ form.state_province }}
+                                {% if form.state_province.errors %}
+                                    <div class="text-danger">{{ form.state_province.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="id_postal_code">Postal Code</label>
+                                {{ form.postal_code }}
+                                {% if form.postal_code.errors %}
+                                    <div class="text-danger">{{ form.postal_code.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="id_country">Country</label>
+                        {{ form.country }}
+                        {% if form.country.errors %}
+                            <div class="text-danger">{{ form.country.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <h4 class="mb-3 mt-4">Emergency Contact</h4>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="id_emergency_contact_name">Emergency Contact Name</label>
+                                {{ form.emergency_contact_name }}
+                                {% if form.emergency_contact_name.errors %}
+                                    <div class="text-danger">{{ form.emergency_contact_name.errors }}</div>
+                                {% endif %}
+                                <small class="form-text text-muted">{{ form.emergency_contact_name.help_text }}</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="id_emergency_contact_phone">Emergency Contact Phone</label>
+                                {{ form.emergency_contact_phone }}
+                                {% if form.emergency_contact_phone.errors %}
+                                    <div class="text-danger">{{ form.emergency_contact_phone.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="id_emergency_contact_relationship">Relationship</label>
+                                {{ form.emergency_contact_relationship }}
+                                {% if form.emergency_contact_relationship.errors %}
+                                    <div class="text-danger">{{ form.emergency_contact_relationship.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group text-center mt-4">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Update Profile
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-header bg-info text-white">
+                <h4 class="mb-0"><i class="fas fa-info-circle"></i> Profile Status</h4>
+            </div>
+            <div class="card-body">
+                <p><strong>Username:</strong> {{ user.username }}</p>
+                <p><strong>Joined:</strong> {{ user.date_joined|date:"M d, Y" }}</p>
+                <p>
+                    <strong>Profile Completion:</strong>
+                    {% if profile.has_completed_profile %}
+                        <span class="badge badge-success">Complete</span>
+                    {% else %}
+                        <span class="badge badge-warning">Incomplete</span>
+                    {% endif %}
+                </p>
+                <div class="alert alert-{% if profile.has_completed_profile %}success{% else %}warning{% endif %}">
+                    {% if profile.has_completed_profile %}
+                        <i class="fas fa-check-circle"></i> Your profile is complete and ready for PRS services.
+                    {% else %}
+                        <i class="fas fa-exclamation-triangle"></i> Please complete your profile to access all PRS services.
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="fas fa-shield-alt"></i> Account Security</h4>
+            </div>
+            <div class="card-body">
+                <div class="list-group">
+                    <a href="#" class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h5 class="mb-1">Change Password</h5>
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                        <p class="mb-1">Update your account password</p>
+                    </a>
+                    <a href="{% url 'public:notifications' %}" class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h5 class="mb-1">Notification Settings</h5>
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                        <p class="mb-1">Manage how you receive alerts</p>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Add Bootstrap classes to form fields
+    $(document).ready(function() {
+        $('input[type="text"], input[type="email"], input[type="tel"], select, textarea').addClass('form-control');
+    });
+</script>
+{% endblock %}

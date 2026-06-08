@@ -1,0 +1,372 @@
+{% extends 'merchant/base_merchant.html' %}
+{% load static %}
+
+{% block merchant_title %}Staff Management{% endblock %}
+
+{% block page_title %}Staff Management{% endblock %}
+{% block page_subtitle %}Add, edit, and manage your staff members.{% endblock %}
+
+{% block merchant_content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card merchant-card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-users text-primary me-2"></i> Staff Members
+                </h5>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addStaffModal">
+                    <i class="fas fa-user-plus me-2"></i> Add New Staff
+                </button>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th scope="col">Name</th>
+                                <th scope="col">Position</th>
+                                <th scope="col">Location</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Last Login</th>
+                                <th scope="col">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for staff in staff_members %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-shrink-0">
+                                            {% if staff.user.profile_image %}
+                                                <img src="{{ staff.user.profile_image.url }}" alt="{{ staff.user.get_full_name }}" class="staff-avatar">
+                                            {% else %}
+                                                <div class="staff-avatar-placeholder">{{ staff.user.get_full_name|slice:":1" }}</div>
+                                            {% endif %}
+                                        </div>
+                                        <div class="flex-grow-1 ms-3">
+                                            <h6 class="mb-0">{{ staff.user.get_full_name }}</h6>
+                                            <small class="text-muted">{{ staff.user.email }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>{{ staff.position }}</td>
+                                <td>
+                                    {% if staff.location %}
+                                        {{ staff.location.name }}
+                                    {% else %}
+                                        <span class="text-muted">All Locations</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if staff.is_active %}
+                                        <span class="badge bg-success">Active</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">Inactive</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if staff.user.last_login %}
+                                        {{ staff.user.last_login|date:"M d, Y" }}
+                                    {% else %}
+                                        <span class="text-muted">Never</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="dropdown">
+                                        <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" id="staffActionDropdown{{ staff.id }}" data-bs-toggle="dropdown" aria-expanded="false">
+                                            Actions
+                                        </button>
+                                        <ul class="dropdown-menu" aria-labelledby="staffActionDropdown{{ staff.id }}">
+                                            <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#editStaffModal{{ staff.id }}"><i class="fas fa-edit me-2"></i> Edit</a></li>
+                                            <li><a class="dropdown-item" href="{% url 'merchant:staff_permissions' staff.id %}"><i class="fas fa-key me-2"></i> Permissions</a></li>
+                                            <li><hr class="dropdown-divider"></li>
+                                            {% if staff.is_active %}
+                                                <li><a class="dropdown-item text-danger" href="#" data-bs-toggle="modal" data-bs-target="#deactivateStaffModal{{ staff.id }}"><i class="fas fa-user-slash me-2"></i> Deactivate</a></li>
+                                            {% else %}
+                                                <li><a class="dropdown-item text-success" href="{% url 'merchant:activate_staff' staff.id %}"><i class="fas fa-user-check me-2"></i> Activate</a></li>
+                                            {% endif %}
+                                        </ul>
+                                    </div>
+                                </td>
+                            </tr>
+                            <!-- Edit Staff Modal -->
+                            <div class="modal fade" id="editStaffModal{{ staff.id }}" tabindex="-1" aria-labelledby="editStaffModalLabel{{ staff.id }}" aria-hidden="true">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title" id="editStaffModalLabel{{ staff.id }}">Edit Staff Member</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                        </div>
+                                        <form method="post" action="{% url 'merchant:edit_staff' staff.id %}" class="needs-validation" novalidate>
+                                            {% csrf_token %}
+                                            <div class="modal-body">
+                                                <div class="mb-3">
+                                                    <label for="position{{ staff.id }}" class="form-label">Position</label>
+                                                    <input type="text" class="form-control" id="position{{ staff.id }}" name="position" value="{{ staff.position }}" required>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label for="location{{ staff.id }}" class="form-label">Location</label>
+                                                    <select class="form-select" id="location{{ staff.id }}" name="location">
+                                                        <option value="">All Locations</option>
+                                                        {% for location in locations %}
+                                                            <option value="{{ location.id }}" {% if staff.location == location %}selected{% endif %}>{{ location.name }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label for="notes{{ staff.id }}" class="form-label">Notes</label>
+                                                    <textarea class="form-control" id="notes{{ staff.id }}" name="notes" rows="3">{{ staff.notes }}</textarea>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                <button type="submit" class="btn btn-primary">Save Changes</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Deactivate Staff Modal -->
+                            <div class="modal fade" id="deactivateStaffModal{{ staff.id }}" tabindex="-1" aria-labelledby="deactivateStaffModalLabel{{ staff.id }}" aria-hidden="true">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title" id="deactivateStaffModalLabel{{ staff.id }}">Deactivate Staff Member</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <p>Are you sure you want to deactivate <strong>{{ staff.user.get_full_name }}</strong>?</p>
+                                            <p class="text-danger">This will revoke their access to your merchant portal.</p>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                            <a href="{% url 'merchant:deactivate_staff' staff.id %}" class="btn btn-danger">Deactivate</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center py-4">
+                                    <div class="empty-state">
+                                        <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                                        <h5>No Staff Members Yet</h5>
+                                        <p class="text-muted">Add your first staff member to get started.</p>
+                                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addStaffModal">
+                                            <i class="fas fa-user-plus me-2"></i> Add New Staff
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Staff Permissions -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card merchant-card">
+            <div class="card-header bg-white">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-shield-alt text-primary me-2"></i> Default Staff Permissions
+                </h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted mb-4">Configure the default permissions for new staff members. Individual permissions can be adjusted per staff member.</p>
+                
+                <form method="post" action="{% url 'merchant:update_default_permissions' %}">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-4 mb-4">
+                            <div class="card h-100 border-0 shadow-sm">
+                                <div class="card-body">
+                                    <h5 class="card-title">Inventory Management</h5>
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="checkbox" id="viewInventory" name="permissions" value="view_inventory" {% if 'view_inventory' in default_permissions %}checked{% endif %}>
+                                        <label class="form-check-label" for="viewInventory">View Inventory</label>
+                                    </div>
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="checkbox" id="addInventory" name="permissions" value="add_inventory" {% if 'add_inventory' in default_permissions %}checked{% endif %}>
+                                        <label class="form-check-label" for="addInventory">Add Inventory</label>
+                                    </div>
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="checkbox" id="updateInventory" name="permissions" value="update_inventory" {% if 'update_inventory' in default_permissions %}checked{% endif %}>
+                                        <label class="form-check-label" for="updateInventory">Update Inventory</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="deleteInventory" name="permissions" value="delete_inventory" {% if 'delete_inventory' in default_permissions %}checked{% endif %}>
+                                        <label class="form-check-label" for="deleteInventory">Delete Inventory</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4 mb-4">
+                            <div class="card h-100 border-0 shadow-sm">
+                                <div class="card-body">
+                                    <h5 class="card-title">Sales & Reports</h5>
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="checkbox" id="processSales" name="permissions" value="process_sales" {% if 'process_sales' in default_permissions %}checked{% endif %}>
+                                        <label class="form-check-label" for="processSales">Process Sales</label>
+                                    </div>
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="checkbox" id="viewReports" name="permissions" value="view_reports" {% if 'view_reports' in default_permissions %}checked{% endif %}>
+                                        <label class="form-check-label" for="viewReports">View Reports</label>
+                                    </div>
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="checkbox" id="exportReports" name="permissions" value="export_reports" {% if 'export_reports' in default_permissions %}checked{% endif %}>
+                                        <label class="form-check-label" for="exportReports">Export Reports</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="manageCriticalItems" name="permissions" value="manage_critical_items" {% if 'manage_critical_items' in default_permissions %}checked{% endif %}>
+                                        <label class="form-check-label" for="manageCriticalItems">Manage Critical Items</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4 mb-4">
+                            <div class="card h-100 border-0 shadow-sm">
+                                <div class="card-body">
+                                    <h5 class="card-title">Administration</h5>
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="checkbox" id="manageStaff" name="permissions" value="manage_staff" {% if 'manage_staff' in default_permissions %}checked{% endif %}>
+                                        <label class="form-check-label" for="manageStaff">Manage Staff</label>
+                                    </div>
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="checkbox" id="manageLocations" name="permissions" value="manage_locations" {% if 'manage_locations' in default_permissions %}checked{% endif %}>
+                                        <label class="form-check-label" for="manageLocations">Manage Locations</label>
+                                    </div>
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="checkbox" id="manageProfile" name="permissions" value="manage_profile" {% if 'manage_profile' in default_permissions %}checked{% endif %}>
+                                        <label class="form-check-label" for="manageProfile">Manage Profile</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="viewDocuments" name="permissions" value="view_documents" {% if 'view_documents' in default_permissions %}checked{% endif %}>
+                                        <label class="form-check-label" for="viewDocuments">View Documents</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-12 text-end">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i> Save Default Permissions
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Staff Modal -->
+<div class="modal fade" id="addStaffModal" tabindex="-1" aria-labelledby="addStaffModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addStaffModalLabel">Add New Staff Member</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="post" action="{% url 'merchant:add_staff' %}" class="needs-validation" novalidate>
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email Address</label>
+                        <input type="email" class="form-control" id="email" name="email" required>
+                        <div class="form-text">If the user already has an account, they will be linked. Otherwise, an invitation will be sent.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="first_name" class="form-label">First Name</label>
+                        <input type="text" class="form-control" id="first_name" name="first_name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="last_name" class="form-label">Last Name</label>
+                        <input type="text" class="form-control" id="last_name" name="last_name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="position" class="form-label">Position</label>
+                        <input type="text" class="form-control" id="position" name="position" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="location" class="form-label">Location</label>
+                        <select class="form-select" id="location" name="location">
+                            <option value="">All Locations</option>
+                            {% for location in locations %}
+                                <option value="{{ location.id }}">{{ location.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="notes" class="form-label">Notes</label>
+                        <textarea class="form-control" id="notes" name="notes" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Staff Member</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block merchant_js %}
+<script>
+    // Form validation
+    (function() {
+        'use strict';
+        
+        // Fetch all forms we want to apply validation styles to
+        var forms = document.querySelectorAll('.needs-validation');
+        
+        // Loop over them and prevent submission
+        Array.prototype.slice.call(forms).forEach(function(form) {
+            form.addEventListener('submit', function(event) {
+                if (!form.checkValidity()) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                
+                form.classList.add('was-validated');
+            }, false);
+        });
+    })();
+</script>
+<style>
+    .staff-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+    
+    .staff-avatar-placeholder {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background-color: #6c757d;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+    }
+    
+    .empty-state {
+        padding: 2rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+</style>
+{% endblock %}

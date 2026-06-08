@@ -1,0 +1,56 @@
+{
+  "resourceType": "Immunization",
+  "id": "test-imm-1",
+  "status": "completed",
+  "vaccineCode": {
+    "coding": [
+      {
+        "system": "http://snomed.info/sct",
+        "code": "39114911000001105",
+        "display": "COVID-19 mRNA Vaccine BNT162b2 30micrograms/0.3ml dose"
+      }
+    ],
+    "text": "Pfizer COVID-19 Vaccine"
+  },
+  "patient": {
+    "reference": "Patient/test-patient-1"
+  },
+  "occurrenceDateTime": "2023-01-15T10:30:00Z",
+  "lotNumber": "EX9283",
+  "site": {
+    "coding": [
+      {
+        "system": "http://snomed.info/sct",
+        "code": "368208006",
+        "display": "Left upper arm structure"
+      }
+    ],
+    "text": "Left Arm"
+  },
+  "performer": [
+    {
+      "actor": {
+        "display": "NHS Vaccination Centre"
+      }
+    }
+  ],
+  "protocolApplied": [
+    {
+      "doseNumberPositiveInt": 1
+    }
+  ],
+  "extension": [
+    {
+      "url": "https://fhir.nhs.uk/StructureDefinition/Extension-Immunization-VaccinationProcedure",
+      "valueCodeableConcept": {
+        "coding": [
+          {
+            "system": "http://snomed.info/sct",
+            "code": "1324681000000101",
+            "display": "Administration of first dose of SARS-CoV-2 vaccine"
+          }
+        ]
+      }
+    }
+  ]
+}

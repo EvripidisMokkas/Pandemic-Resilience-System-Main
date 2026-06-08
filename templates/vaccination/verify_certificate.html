@@ -1,0 +1,199 @@
+{% extends 'base.html' %}
+
+{% block title %}Verify Vaccination Certificate{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h1 class="display-4 mb-3">
+                <i class="fas fa-shield-alt text-primary me-2"></i>Verify Vaccination Certificate
+            </h1>
+            <p class="lead">Check the authenticity and validity of a vaccination certificate in the Pandemic Resilience System.</p>
+        </div>
+    </div>
+    
+    <!-- Verification Form -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="fas fa-search me-2"></i>Certificate Verification</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" class="row g-3">
+                        {% csrf_token %}
+                        <div class="col-md-8">
+                            <label for="certificate_id" class="form-label">Certificate ID</label>
+                            <input type="text" class="form-control" id="certificate_id" name="certificate_id" 
+                                placeholder="Enter the certificate ID (e.g., VAC-CERT-12345678)" required>
+                        </div>
+                        <div class="col-md-4 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-search me-2"></i>Verify Certificate
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Verification Results -->
+    {% if certificate %}
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card shadow-sm {% if is_valid %}border-success{% else %}border-danger{% endif %}">
+                <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-certificate me-2"></i>Certificate Details</h5>
+                    {% if is_valid %}
+                    <span class="badge bg-success">
+                        <i class="fas fa-check-circle me-1"></i>Valid
+                    </span>
+                    {% else %}
+                    <span class="badge bg-danger">
+                        <i class="fas fa-times-circle me-1"></i>Invalid
+                    </span>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Certificate Information</h6>
+                            <p>
+                                <strong>Certificate ID:</strong> {{ certificate.certificate_id }}<br>
+                                <strong>Type:</strong> {{ certificate.get_certificate_type_display }}<br>
+                                <strong>Issued Date:</strong> {{ certificate.issued_date|date:"F d, Y" }}<br>
+                                {% if certificate.expiry_date %}
+                                <strong>Expiry Date:</strong> {{ certificate.expiry_date|date:"F d, Y" }}<br>
+                                {% endif %}
+                                <strong>Status:</strong> 
+                                {% if is_valid %}
+                                <span class="badge bg-success">Valid</span>
+                                {% elif certificate.is_revoked %}
+                                <span class="badge bg-danger">Revoked</span>
+                                {% elif certificate.expiry_date and certificate.expiry_date < now %}
+                                <span class="badge bg-warning text-dark">Expired</span>
+                                {% else %}
+                                <span class="badge bg-danger">Invalid</span>
+                                {% endif %}
+                            </p>
+                            
+                            {% if error_message %}
+                            <div class="alert alert-danger">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                <strong>Verification Failed:</strong> {{ error_message }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Holder Information</h6>
+                            <p>
+                                <strong>Name:</strong> {{ certificate.user.full_name }}<br>
+                                <strong>Date of Birth:</strong> {{ certificate.user.date_of_birth }}<br>
+                                <strong>ID:</strong> {{ certificate.user.id }}
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <h6>Vaccination Records</h6>
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Vaccine</th>
+                                    <th>Dose</th>
+                                    <th>Date</th>
+                                    <th>Provider</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for record in certificate.records.all %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ record.vaccine.name }}</strong><br>
+                                        <small class="text-muted">{{ record.vaccine.manufacturer }}</small>
+                                    </td>
+                                    <td>{{ record.dose_number }} of {{ record.vaccine.required_doses }}</td>
+                                    <td>{{ record.date_administered }}</td>
+                                    <td>{{ record.provider|default:"Not specified" }}</td>
+                                    <td>
+                                        {% if record.is_valid %}
+                                        <span class="badge bg-success">Valid</span>
+                                        {% else %}
+                                        <span class="badge bg-danger">Invalid</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="text-center mt-4">
+                        <div class="alert {% if is_valid %}alert-success{% else %}alert-danger{% endif %}">
+                            {% if is_valid %}
+                            <i class="fas fa-check-circle me-2"></i>
+                            <strong>This vaccination certificate is valid and authentic.</strong>
+                            {% else %}
+                            <i class="fas fa-times-circle me-2"></i>
+                            <strong>This vaccination certificate is not valid.</strong>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer text-center">
+                    <small class="text-muted">
+                        This verification was performed on {{ now|date:"F d, Y" }} at {{ now|time:"H:i:s" }}.
+                        <br>Pandemic Resilience System - Official Verification Service
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% elif error_message %}
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card border-danger">
+                <div class="card-body">
+                    <div class="alert alert-danger mb-0">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>Verification Failed:</strong> {{ error_message }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Information -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>About Certificate Verification</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <h6><i class="fas fa-shield-alt text-primary me-2"></i>How Verification Works</h6>
+                            <p>The Pandemic Resilience System validates certificates using secure cryptographic methods. Each certificate has a unique ID that can be verified against our secure database.</p>
+                        </div>
+                        <div class="col-md-4">
+                            <h6><i class="fas fa-exclamation-triangle text-warning me-2"></i>Certificate Status</h6>
+                            <p>A certificate may be invalid if it has expired, been revoked, or contains vaccination records that are no longer valid due to vaccine expiration or policy changes.</p>
+                        </div>
+                        <div class="col-md-4">
+                            <h6><i class="fas fa-question-circle text-info me-2"></i>Need Help?</h6>
+                            <p>If you're having trouble verifying a certificate or have questions about the verification process, please contact your local health authority or email <a href="mailto:support@prs.example.com">support@prs.example.com</a>.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

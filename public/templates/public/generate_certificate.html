@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'public:home' %}">Home</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'public:vaccination_management' %}">Vaccination Management</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'public:vaccination_certificates' %}">Certificates</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Generate Certificate</li>
+                </ol>
+            </nav>
+            <h2 class="text-primary"><i class="fas fa-certificate me-2"></i>Generate Vaccination Certificate</h2>
+            <p class="text-muted">Create a digital vaccination certificate from a verified vaccination record.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Certificate Generation</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {% for error in form.non_field_errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        
+                        <div class="mb-4">
+                            <label for="{{ form.vaccination_record.id_for_label }}" class="form-label">Select Verified Vaccination Record</label>
+                            {{ form.vaccination_record }}
+                            {% if form.vaccination_record.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.vaccination_record.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            
+                            {% if form.vaccination_record.queryset.count == 0 %}
+                                <div class="alert alert-warning mt-3">
+                                    <i class="fas fa-exclamation-triangle me-2"></i>
+                                    No verified vaccination records found. Only verified vaccination records can be used to generate certificates.
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="text-center mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg" {% if form.vaccination_record.queryset.count == 0 %}disabled{% endif %}>
+                                <i class="fas fa-certificate me-2"></i>Generate Certificate
+                            </button>
+                            <a href="{% url 'public:vaccination_certificates' %}" class="btn btn-secondary btn-lg">
+                                <i class="fas fa-times me-2"></i>Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Certificate Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <h6><i class="fas fa-info-circle me-2"></i>What is a Vaccination Certificate?</h6>
+                        <p>A digital vaccination certificate is an official document that proves a person has received specific vaccinations. It can be used as proof of immunization when required by schools, employers, or for travel.</p>
+                    </div>
+                    
+                    <div class="alert alert-warning">
+                        <h6><i class="fas fa-exclamation-triangle me-2"></i>Important Requirements</h6>
+                        <p>To generate a certificate, you must have:</p>
+                        <ul class="mb-0">
+                            <li>A vaccination record in the system</li>
+                            <li>The record must be verified by an authorized healthcare provider</li>
+                            <li>The record must not already have a certificate</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="alert alert-success">
+                        <h6><i class="fas fa-check-circle me-2"></i>Certificate Features</h6>
+                        <p class="mb-0">Your digital certificate will include:</p>
+                        <ul class="mb-0">
+                            <li>A unique certificate number</li>
+                            <li>QR code for easy verification</li>
+                            <li>Details of the vaccination</li>
+                            <li>Issue and expiry dates</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Verification Process</h5>
+                </div>
+                <div class="card-body">
+                    <p>Vaccination records must be verified before certificates can be generated. Verification typically involves:</p>
+                    <ol>
+                        <li>Submitting your vaccination documentation</li>
+                        <li>Review by authorized healthcare personnel</li>
+                        <li>Verification of the details against official records</li>
+                    </ol>
+                    <p>If your records aren't yet verified, please contact your healthcare provider or visit a verification center.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Apply Bootstrap classes to form fields
+        const formControls = document.querySelectorAll('select');
+        formControls.forEach(function(control) {
+            control.classList.add('form-select');
+        });
+    });
+</script>
+{% endblock %}

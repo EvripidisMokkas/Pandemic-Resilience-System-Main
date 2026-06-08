@@ -1,0 +1,226 @@
+{% extends 'base.html' %}
+
+{% block title %}Vaccination Records{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h1 class="display-4 mb-3">
+                <i class="fas fa-clipboard-list text-primary me-2"></i>Vaccination Records
+            </h1>
+            <p class="lead">Browse, search, and manage vaccination records in the Pandemic Resilience System.</p>
+        </div>
+    </div>
+    
+    <!-- Search and Filter -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="fas fa-search me-2"></i>Search Records</h5>
+                </div>
+                <div class="card-body">
+                    <form method="get" class="row g-3">
+                        <div class="col-md-3">
+                            <label class="form-label">User</label>
+                            {{ form.user }}
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Vaccine</label>
+                            {{ form.vaccine }}
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Date From</label>
+                            {{ form.date_from }}
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Date To</label>
+                            {{ form.date_to }}
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Verification Status</label>
+                            {{ form.verification_status }}
+                        </div>
+                        <div class="col-12 d-flex justify-content-end mt-3">
+                            <a href="{% url 'vaccination:vaccination_records' %}" class="btn btn-secondary me-2">
+                                <i class="fas fa-redo"></i> Reset
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-search"></i> Search
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Results -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-list me-2"></i>Records</h5>
+                    <div>
+                        <span class="badge bg-primary me-2">{{ total_records }} Total</span>
+                        {% if perms.vaccination.add_vaccinationrecord %}
+                        <a href="{% url 'vaccination:add_vaccination_record' %}" class="btn btn-primary btn-sm">
+                            <i class="fas fa-plus"></i> Add Record
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if page_obj %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Vaccine</th>
+                                    <th>Dose</th>
+                                    <th>Date</th>
+                                    <th>Provider</th>
+                                    <th>Verification</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for record in page_obj %}
+                                <tr>
+                                    <td>{{ record.user.full_name }}</td>
+                                    <td>{{ record.vaccine.name }}</td>
+                                    <td>{{ record.dose_number }} of {{ record.vaccine.required_doses }}</td>
+                                    <td>{{ record.date_administered }}</td>
+                                    <td>{{ record.provider|default:"Not specified" }}</td>
+                                    <td>
+                                        {% if record.is_verified %}
+                                        <span class="badge bg-success">
+                                            <i class="fas fa-check-circle me-1"></i>Verified
+                                        </span>
+                                        <small class="d-block text-muted mt-1">
+                                            by {{ record.verified_by.full_name }} on {{ record.verification_date|date:"M d, Y" }}
+                                        </small>
+                                        {% else %}
+                                        <span class="badge bg-warning text-dark">
+                                            <i class="fas fa-exclamation-circle me-1"></i>Unverified
+                                        </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            {% if perms.vaccination.change_vaccinationrecord or record.user == request.user %}
+                                            <a href="{% url 'vaccination:edit_vaccination_record' record.id %}" class="btn btn-sm btn-outline-primary" title="Edit">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            {% endif %}
+                                            
+                                            {% if not record.is_verified and perms.vaccination.can_verify_records %}
+                                            <a href="{% url 'vaccination:verify_vaccination_record' record.id %}" class="btn btn-sm btn-outline-success" title="Verify">
+                                                <i class="fas fa-check"></i>
+                                            </a>
+                                            {% endif %}
+                                            
+                                            {% if not record.is_verified and record.user == request.user %}
+                                            <a href="{% url 'vaccination:request_verification' record.id %}" class="btn btn-sm btn-outline-info" title="Request Verification">
+                                                <i class="fas fa-question-circle"></i>
+                                            </a>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Pagination -->
+                    {% if page_obj.has_other_pages %}
+                    <nav aria-label="Vaccination records pagination" class="mt-4">
+                        <ul class="pagination justify-content-center">
+                            {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page=1{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">&laquo; First</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">Previous</a>
+                            </li>
+                            {% else %}
+                            <li class="page-item disabled">
+                                <span class="page-link">&laquo; First</span>
+                            </li>
+                            <li class="page-item disabled">
+                                <span class="page-link">Previous</span>
+                            </li>
+                            {% endif %}
+                            
+                            {% for i in page_obj.paginator.page_range %}
+                                {% if page_obj.number == i %}
+                                <li class="page-item active">
+                                    <span class="page-link">{{ i }}</span>
+                                </li>
+                                {% elif i > page_obj.number|add:'-3' and i < page_obj.number|add:'3' %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ i }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">{{ i }}</a>
+                                </li>
+                                {% endif %}
+                            {% endfor %}
+                            
+                            {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">Next</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">Last &raquo;</a>
+                            </li>
+                            {% else %}
+                            <li class="page-item disabled">
+                                <span class="page-link">Next</span>
+                            </li>
+                            <li class="page-item disabled">
+                                <span class="page-link">Last &raquo;</span>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                    {% endif %}
+                    
+                    {% else %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i> No vaccination records found matching your criteria.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Tips and Information -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>About Vaccination Records</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <h6><i class="fas fa-check-circle text-success me-2"></i>Verification Status</h6>
+                            <p>Records must be verified by government officials to be used for official purposes. Unverified records cannot be included in certificates.</p>
+                        </div>
+                        <div class="col-md-4">
+                            <h6><i class="fas fa-file-import me-2"></i>FHIR Integration</h6>
+                            <p>Records can be imported in FHIR format for interoperability with healthcare systems. <a href="{% url 'vaccination:upload_fhir' %}">Upload FHIR data</a>.</p>
+                        </div>
+                        <div class="col-md-4">
+                            <h6><i class="fas fa-certificate me-2"></i>Certificates</h6>
+                            <p>Verified records can be used to generate official vaccination certificates. These can be in PDF, QR code, or digital format.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
